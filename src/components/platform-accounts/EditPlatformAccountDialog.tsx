@@ -212,6 +212,10 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
         name: account.name || '',
         holder_name: account.holder_name || '',
         nickname: account.nickname || '',
+        warmup_name: account.warmup_name || '',
+        warmup_bio: account.warmup_bio || '',
+        warmup_photo_url: account.warmup_photo_url || '',
+        warmup_goal: account.warmup_goal || '',
         group_name: account.group_name || '',
         profile_photo_url: account.profile_photo_url || null,
         bio: account.bio || '',
@@ -285,7 +289,7 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
 
   // Upload e compressão de foto de perfil
   const handlePhotoUpload = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
+    async (e: React.ChangeEvent<HTMLInputElement>, field: 'profile_photo_url' | 'warmup_photo_url' = 'profile_photo_url') => {
       const file = e.target.files?.[0];
       if (!file) return;
 
@@ -299,8 +303,7 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
       }
 
       setUploadingPhoto(true);
-      const instantPreview = URL.createObjectURL(file);
-      setPreviewUrl(instantPreview);
+      const input = e.currentTarget;
 
       try {
         const { file: compressedFile, dataUrl } = await compressImage(file, 600, 0.82);
@@ -309,7 +312,7 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
         if (organizationId) {
           try {
             const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-            const path = `platform-accounts/${organizationId}/photo_${Date.now()}.${ext}`;
+            const path = `platform-accounts/${organizationId}/${field}_${crypto.randomUUID()}.${ext}`;
             const { error: upErr } = await supabase.storage
               .from('avatars')
               .upload(path, compressedFile, { upsert: true, contentType: compressedFile.type });
@@ -325,15 +328,15 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
           }
         }
 
-        setValue('profile_photo_url', finalUrl, { shouldValidate: true, shouldDirty: true });
-        setPreviewUrl(finalUrl);
+        setValue(field, finalUrl, { shouldValidate: true, shouldDirty: true });
+        if (field === 'profile_photo_url') setPreviewUrl(finalUrl);
         toast.success('Foto atualizada com sucesso!');
       } catch (err) {
         console.error('[EditPlatformAccountDialog] Erro ao processar foto:', err);
         toast.error('Erro ao processar imagem.');
       } finally {
         setUploadingPhoto(false);
-        if (fileRef.current) fileRef.current.value = '';
+        input.value = '';
       }
     },
     [organizationId, setValue]
@@ -478,6 +481,7 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 className="hidden"
+                disabled={uploadingPhoto}
                 onChange={handlePhotoUpload}
               />
             </div>
@@ -592,6 +596,18 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
                 className="bg-zinc-900 border-zinc-800 text-xs h-10 text-white placeholder:text-zinc-600 focus:border-amber-500/60"
               />
             </div>
+
+            <fieldset className="col-span-full grid gap-3 rounded-xl border border-zinc-800 p-4">
+              <legend className="px-1 text-sm font-semibold">Aquecida com</legend>
+              <label>Nome<Input {...register('warmup_name')} /></label>
+              <label>Bio<textarea className="block w-full rounded-md bg-zinc-900 p-2" {...register('warmup_bio')} /></label>
+              <label>Foto<Input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingPhoto} onChange={e => handlePhotoUpload(e, 'warmup_photo_url')} /></label>
+              {watch('warmup_photo_url') && <div className="flex items-center gap-3">
+                <img src={watch('warmup_photo_url') || undefined} alt="Foto de aquecimento" className="size-12 rounded-full object-cover" />
+                <Button type="button" variant="outline" disabled={uploadingPhoto} onClick={() => setValue('warmup_photo_url', null, { shouldDirty: true })}>Remover foto de aquecimento</Button>
+              </div>}
+              <label>Meta a ser atingida<textarea className="block w-full rounded-md bg-zinc-900 p-2" {...register('warmup_goal')} /></label>
+            </fieldset>
 
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-zinc-200">
@@ -1241,7 +1257,7 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
             </Button>
             <Button
               type="submit"
-              disabled={isSaving}
+              disabled={isSaving || uploadingPhoto}
               className="bg-brand hover:bg-brand/90 text-white text-xs gap-2 h-10 px-6 font-semibold shadow-lg shadow-brand/25"
             >
               {isSaving ? (

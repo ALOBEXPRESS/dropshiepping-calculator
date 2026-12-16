@@ -211,6 +211,10 @@ export class PlatformAccountsService {
     if (formData.phone !== undefined) updatePayload.phone = formData.phone?.trim() || null;
     if (formData.birth_date !== undefined) updatePayload.birth_date = formData.birth_date || null;
     if (formData.proxy_id !== undefined) updatePayload.proxy_id = formData.proxy_id || null;
+    if (formData.warmup_name !== undefined) updatePayload.warmup_name = formData.warmup_name?.trim() || null;
+    if (formData.warmup_bio !== undefined) updatePayload.warmup_bio = formData.warmup_bio?.trim() || null;
+    if (formData.warmup_photo_url !== undefined) updatePayload.warmup_photo_url = formData.warmup_photo_url?.trim() || null;
+    if (formData.warmup_goal !== undefined) updatePayload.warmup_goal = formData.warmup_goal?.trim() || null;
     if (formData.group_name !== undefined) updatePayload.group_name = formData.group_name?.trim() || null;
     if (formData.device_id !== undefined) updatePayload.device_id = formData.device_id || null;
     if (formData.device_ids !== undefined) {

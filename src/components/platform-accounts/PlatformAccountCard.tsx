@@ -223,6 +223,16 @@ export const PlatformAccountCard: React.FC<PlatformAccountCardProps> = React.mem
             </div>
           )}
 
+          {(account.warmup_name || account.warmup_bio || account.warmup_photo_url || account.warmup_goal) && (
+            <section className="space-y-1 rounded-lg border border-zinc-800 p-2 whitespace-pre-wrap break-words">
+              <h4 className="font-semibold text-zinc-300">Aquecida com</h4>
+              {account.warmup_photo_url && <img src={account.warmup_photo_url} alt="Foto de aquecimento" className="size-10 rounded-full object-cover" />}
+              {account.warmup_name && <p>{account.warmup_name}</p>}
+              {account.warmup_bio && <p>Bio: {account.warmup_bio}</p>}
+              {account.warmup_goal && <p>Meta: {account.warmup_goal}</p>}
+            </section>
+          )}
+
           <div className="flex items-center justify-between">
             <span className="text-zinc-400">Nicho:</span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-300 border border-zinc-700">
