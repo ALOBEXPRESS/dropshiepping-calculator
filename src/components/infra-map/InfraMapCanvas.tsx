@@ -72,6 +72,35 @@ export const InfraMapCanvas: React.FC<InfraMapCanvasProps> = ({
 }) => {
   const { fitView, setViewport, setCenter, getNode } = useReactFlow();
   const zoom = useStore(state => Math.round(state.transform[2] * 100));
+  const [allLinks, setAllLinks] = React.useState(false);
+  const [hovered, setHovered] = React.useState<string | null>(null);
+  // A spanning forest keeps every connected group together in the overview.
+  const backbone = React.useMemo(() => {
+    const parents = new Map<string, string>();
+    const root = (id: string) => {
+      let current = id;
+      while (parents.has(current)) current = parents.get(current)!;
+      if (id !== current) parents.set(id, current);
+      return current;
+    };
+    const result = new Set<string>();
+    const sorted = [...edges].sort((a,b) => Number(!!b.data?.isWarning) - Number(!!a.data?.isWarning)
+      || a.id.localeCompare(b.id));
+    for (const edge of sorted) {
+      const from = root(edge.source), to = root(edge.target);
+      if (from !== to) {
+        parents.set(to, from);
+        result.add(edge.id);
+      }
+    }
+    return result;
+  }, [edges]);
+  const shownEdges = React.useMemo(() => {
+    if (allLinks) return edges;
+    if (hovered) return edges.filter(e => e.source === hovered || e.target === hovered);
+    if (edges.some(e => e.animated)) return edges.filter(e => e.animated);
+    return edges.filter(e => backbone.has(e.id));
+  }, [allLinks, hovered, edges, backbone]);
   const miniWidth = useStore(state => Math.max(96, Math.min(206, Math.round(state.width * 0.19))));
   const [nodes, setNodes] = React.useState<Node[]>(inputNodes);
   const lastAppliedVpRef = React.useRef<string | null>(null);
@@ -121,7 +150,9 @@ export const InfraMapCanvas: React.FC<InfraMapCanvasProps> = ({
     <div className="infra-canvas w-full h-full relative overflow-hidden bg-[#0b1018]">
       <ReactFlow
         nodes={nodes}
-        edges={edges}
+        edges={shownEdges}
+        onNodeMouseEnter={(_, n) => setHovered(n.id)}
+        onNodeMouseLeave={() => setHovered(null)}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
@@ -168,6 +199,11 @@ export const InfraMapCanvas: React.FC<InfraMapCanvasProps> = ({
         />
 
         <div className="absolute top-3 right-3 z-10 flex items-center rounded-xl border border-slate-700 bg-slate-950/95 p-1 text-xs text-slate-200 shadow-md nodrag nopan">
+          <button type="button" aria-pressed={allLinks} className="px-2 py-2 rounded-lg hover:bg-slate-800"
+            title="Alternar entre a rede resumida e todas as conexões. Passe sobre um cartão para ver suas ligações."
+            onClick={() => setAllLinks(v => !v)}>
+            {allLinks ? 'Todas as linhas' : 'Linhas essenciais'} · {shownEdges.length}/{edges.length}
+          </button>
           <span className="px-2 tabular-nums" aria-live="off">{zoom}%</span>
           <button type="button" className="rounded-lg bg-teal-400/10 px-3 py-2 font-semibold text-teal-200 hover:bg-teal-400/20"
             title="Centralizar em um recurso para ler os detalhes"

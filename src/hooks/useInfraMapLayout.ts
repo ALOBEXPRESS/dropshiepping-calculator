@@ -324,6 +324,24 @@ function packNetworks(nodes: LayoutedNodes, edges: LayoutedEdges, size: NodeSize
     ids.push(edge.source);
     parents.set(edge.target, ids);
   }
+  // Order the devices using their shared destinations before placing the next lanes.
+  const neighbors = new Map<string, string[]>();
+  for (const {source,target} of edges) {
+    neighbors.set(source,[...(neighbors.get(source) ?? []),target]);
+    neighbors.set(target,[...(neighbors.get(target) ?? []),source]);
+  }
+  const rank = new Map<string, number>();
+  for (const list of columns) list.forEach((n,i)=>rank.set(n.id,(i + 0.5)/list.length));
+  for (let sweep = 0; sweep < 4; sweep++) {
+    for (const list of sweep % 2 ? columns : [...columns].reverse()) {
+      const score = (id: string) => {
+        const peers = neighbors.get(id) ?? [];
+        return peers.length ? peers.reduce((v,p)=>v+(rank.get(p) ?? 0.5),0)/peers.length : rank.get(id)!;
+      };
+      list.sort((a,b)=>score(a.id)-score(b.id) || a.data.label.localeCompare(b.data.label));
+      list.forEach((n,i)=>rank.set(n.id,(i+0.5)/list.length));
+    }
+  }
   const result = columns.flatMap((column, index) => {
     const center = (rows - 1) * step / 2;
     const preferred = (node: LayoutedNodes[number]) => {
@@ -331,7 +349,7 @@ function packNetworks(nodes: LayoutedNodes, edges: LayoutedEdges, size: NodeSize
       return ys.length ? ys.reduce((a,b) => a+b, 0) / ys.length : center;
     };
     const sorted = column.map(node => ({node, y: preferred(node)}))
-      .sort((a,b) => a.y - b.y || a.node.data.label.localeCompare(b.node.data.label));
+      ;
     const slack = (rows - sorted.length) * step;
     const offset = Math.max(0, Math.min(slack,
       sorted.reduce((sum,item) => sum + item.y, 0) / sorted.length - (sorted.length - 1) * step / 2));
