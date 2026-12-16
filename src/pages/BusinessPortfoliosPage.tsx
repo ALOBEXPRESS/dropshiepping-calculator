@@ -22,7 +22,6 @@ const statuses: CompanyStatus[] = ['Ativa', 'Suspensa', 'Inapta', 'Baixada', 'Nu
 type LegalField = typeof fields[number][0];
 type Portfolio = Record<LegalField, string | null> & {
   id: string;
-  business_center_id: string;
   name: string;
   company_status: CompanyStatus;
 };
@@ -40,7 +39,7 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
     queryFn: async () => {
       const [portfolios, centers] = await Promise.all([
         supabase.from('business_portfolios').select('*').eq('organization_id', organizationId).order('name'),
-        supabase.from('business_centers').select('id,name,bc_id,platform').eq('organization_id', organizationId).order('name'),
+        supabase.from('business_centers').select('id,name,bc_id,platform,portfolio_id').eq('organization_id', organizationId).order('name'),
       ]);
       if (portfolios.error) throw portfolios.error;
       if (centers.error) throw centers.error;
@@ -50,31 +49,32 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
 
   const current = editor?.portfolio;
   const availableCenters = (data?.centers ?? []).filter(center =>
-    center.id === current?.business_center_id ||
-    !data?.portfolios.some(portfolio => portfolio.business_center_id === center.id));
-  const listed = data?.portfolios.filter(item => !centerFilter || item.business_center_id === centerFilter);
+    !center.portfolio_id || center.portfolio_id === current?.id);
+  const filteredCenter = data?.centers.find(center => center.id === centerFilter);
+  const listed = data?.portfolios.filter(item => !centerFilter || item.id === filteredCenter?.portfolio_id);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const read = (name: string) => String(form.get(name) ?? '').trim();
-    if (!read('name') || !read('business_center_id')) {
-      toast.error('Informe o nome e o Business Center.');
+    if (!read('name')) {
+      toast.error('Informe o nome do portfólio.');
       return;
     }
     setBusy(true);
     try {
       const payload = {
         name: read('name'),
-        business_center_id: read('business_center_id'),
         company_status: read('company_status'),
         ...Object.fromEntries(fields.map(([key]) => [key, read(key) || null])),
       };
-      const table = supabase.from('business_portfolios');
-      const { error, data: row } = await (current
-        ? table.update(payload).eq('organization_id', organizationId).eq('id', current.id)
-        : table.insert({ ...payload, organization_id: organizationId })).select('id').single();
-      if (error || !row) throw error ?? new Error('Portfólio não encontrado');
+      const { error } = await supabase.rpc('save_business_portfolio', {
+        p_organization: organizationId,
+        p_portfolio: current?.id ?? null,
+        p_fields: payload,
+        p_centers: form.getAll('center_ids').map(String),
+      });
+      if (error) throw error;
       await Promise.all([
         queryClient.invalidateQueries({ queryKey }),
         queryClient.invalidateQueries({ queryKey: ['business_centers', organizationId] }),
@@ -116,7 +116,7 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
           <h1 className="mt-1 text-2xl font-semibold">Portfólios Empresariais</h1>
           <p className="text-sm text-muted-foreground">Dados do titular e da empresa vinculados ao Business Center.</p>
         </div>
-        <Button disabled={!availableCenters.length} onClick={() => setEditor({})}>Novo portfólio</Button>
+        <Button disabled={!data} onClick={() => setEditor({})}>Novo portfólio</Button>
       </header>
       {centerFilter && <Link className="text-sm text-primary hover:underline" to="/portfolios-empresariais">Ver todos os portfólios</Link>}
       {isPending && <p>Carregando portfólios…</p>}
@@ -127,16 +127,22 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
       )}
       <div className="grid gap-4 lg:grid-cols-2">
         {listed?.map(portfolio => {
-          const center = data?.centers.find(item => item.id === portfolio.business_center_id);
+          const centers = data?.centers.filter(item => item.portfolio_id === portfolio.id) ?? [];
           return (
             <article key={portfolio.id} className="space-y-4 rounded-2xl border bg-card/70 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold">{portfolio.name}</h2>
                 <span className="rounded-full border px-2 py-0.5 text-xs">{portfolio.company_status}</span>
               </div>
-              <Link className="block text-sm text-primary hover:underline" to={'/business-centers?highlight=' + portfolio.business_center_id}>
-                {center?.name || center?.bc_id} · {center?.platform?.toUpperCase()} · {center?.bc_id}
-              </Link>
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground">Business Centers ({centers.length})</p>
+                {centers.map(center => (
+                  <Link key={center.id} className="block text-sm text-primary hover:underline" to={'/business-centers?highlight=' + center.id}>
+                    {center.name || center.bc_id} · {center.platform.toUpperCase()} · {center.bc_id}
+                  </Link>
+                ))}
+                {!centers.length && <p className="text-sm text-muted-foreground">Nenhum Business Center vinculado.</p>}
+              </div>
               <dl className="grid gap-3 border-t pt-4 sm:grid-cols-2">
                 {fields.filter(([key]) => !['holder_cpf', 'holder_rg', 'holder_birth_date'].includes(key)).map(([key, label]) => (
                   <div key={key} className="min-w-0">
@@ -157,15 +163,22 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{current ? 'Editar portfólio' : 'Novo portfólio'}</DialogTitle>
-            <DialogDescription>Vincule um Business Center e preencha os dados cadastrais.</DialogDescription>
+            <DialogDescription>Selecione os Business Centers do portfólio e preencha os dados cadastrais.</DialogDescription>
           </DialogHeader>
           {editor && <form className="space-y-4" onSubmit={save}>
             <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
               <label className="grid gap-1 text-sm">Nome do portfólio<Input name="name" required maxLength={150} defaultValue={current?.name} /></label>
-              <label className="grid gap-1 text-sm">Business Center<select required name="business_center_id" defaultValue={current?.business_center_id ?? centerFilter ?? ''} className="h-10 rounded-md border bg-background px-2">
-                <option value="" disabled>Selecione</option>
-                {availableCenters.map(center => <option key={center.id} value={center.id}>{center.name || center.bc_id} · {center.platform}</option>)}
-              </select></label>
+              <fieldset className="space-y-2 rounded-lg border p-3 sm:col-span-2">
+                <legend className="px-1 text-sm font-medium">Business Centers</legend>
+                {availableCenters.map(center => (
+                  <label key={center.id} className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="center_ids" value={center.id}
+                      defaultChecked={current ? center.portfolio_id === current.id : center.id === centerFilter} />
+                    {center.name || center.bc_id} · {center.platform.toUpperCase()}
+                  </label>
+                ))}
+                {!availableCenters.length && <p className="text-sm text-muted-foreground">Nenhum centro disponível para vincular.</p>}
+              </fieldset>
               {fields.map(([key, label]) => (
                 <label className="grid gap-1 text-sm" key={key}>{label}
                   <Input name={key} defaultValue={current?.[key] ?? ''} placeholder={key === 'holder_birth_date' ? 'DD/MM/AAAA' : undefined} />
@@ -183,7 +196,7 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Excluir {removing?.name}?</DialogTitle>
-            <DialogDescription>O Business Center vinculado e suas contas serão preservados.</DialogDescription>
+            <DialogDescription>Os Business Centers vinculados e suas contas serão preservados.</DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-2">
             <Button variant="outline" disabled={busy} onClick={() => setRemoving(null)}>Cancelar</Button>
