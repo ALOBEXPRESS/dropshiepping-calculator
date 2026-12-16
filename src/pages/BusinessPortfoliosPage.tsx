@@ -55,8 +55,7 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
   });
 
   const current = editor?.portfolio;
-  const availableCenters = (data?.centers ?? []).filter(center =>
-    !center.portfolio_id || center.portfolio_id === current?.id);
+  const availableCenters = data?.centers ?? [];
   const filteredCenter = data?.centers.find(center => center.id === centerFilter);
   const listed = data?.portfolios.filter(item => !centerFilter || item.id === filteredCenter?.portfolio_id);
 
@@ -80,6 +79,7 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
         p_portfolio: current?.id ?? null,
         p_fields: payload,
         p_centers: form.getAll('center_ids').map(String),
+        p_expected_portfolios: Object.fromEntries(availableCenters.map(center => [center.id, center.portfolio_id])),
       });
       if (error) throw error;
       await Promise.all([
@@ -89,7 +89,7 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
       setEditor(null);
       toast.success('Portfólio salvo.');
     } catch {
-      toast.error('Não foi possível salvar. Confira se o Business Center já pertence a outro portfólio.');
+      toast.error('Não foi possível salvar. Recarregue a página e tente novamente se os vínculos tiverem mudado.');
     } finally {
       setBusy(false);
     }
@@ -203,6 +203,11 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
                     <input type="checkbox" name="center_ids" value={center.id}
                       defaultChecked={current ? center.portfolio_id === current.id : center.id === centerFilter} />
                     {center.name || center.bc_id} · {center.bc_id}
+                    {center.portfolio_id && center.portfolio_id !== current?.id && (
+                      <span className="text-xs text-amber-400">
+                        Atualmente em {data?.portfolios.find(item => item.id === center.portfolio_id)?.name ?? 'outro portfólio'} · será transferido ao salvar
+                      </span>
+                    )}
                   </label>
                     ))}
                   </div>;
