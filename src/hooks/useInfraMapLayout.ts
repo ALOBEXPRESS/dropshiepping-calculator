@@ -13,7 +13,7 @@ export const NODE_SIZE_CONFIG: Record<
   { width: number; height: number; nodesep: number; ranksep: number }
 > = {
   small:  { width: 170, height: 72,  nodesep: 39, ranksep: 95 },
-  medium: { width: 220, height: 88,  nodesep: 42, ranksep: 120 },
+  medium: { width: 260, height: 116,  nodesep: 42, ranksep: 120 },
   large:  { width: 280, height: 108, nodesep: 52, ranksep: 145 },
 };
 
@@ -312,36 +312,23 @@ function packNetworks(nodes: LayoutedNodes, edges: LayoutedEdges, size: NodeSize
   for (const e of edges) {
     if (graph.hasNode(e.source) && graph.hasNode(e.target)) graph.setEdge(e.source, e.target);
   }
-  const groups = dagre.graphlib.alg.components(graph);
-  if (groups.length < 2) return runDagreLayout(nodes, edges, 'LR', size);
+
+  
   const { width, height } = NODE_SIZE_CONFIG[size];
-  const byId = new Map(nodes.map(n => [n.id, n]));
-  const blocks = groups.map(ids => {
-    const members = new Set(ids);
-    const block = runDagreLayout(ids.map(id => byId.get(id)!),
-      edges.filter(e => members.has(e.source) && members.has(e.target)), 'LR', size).nodes;
-    const xs = block.map(n => n.position.x);
-    const ys = block.map(n => n.position.y);
-    const left = Math.min(...xs), top = Math.min(...ys);
-    return { block, left, top, w: Math.max(...xs) - left + width, h: Math.max(...ys) - top + height };
-  }).sort((a,b) => b.h - a.h || b.w - a.w);
-  const gap = 84;
-  const limit = Math.max(blocks[0].h, Math.sqrt(blocks.reduce((area,b) =>
-    area + (b.w + gap) * (b.h + gap), 0) / 1.9));
-  const positions = new Map<string, { x: number; y: number }>();
-  let x = 0, y = 0, column = 0;
-  for (const b of blocks) {
-    if (y && y + b.h > limit) {
-      x += column + gap;
-      y = column = 0;
-    }
-    for (const n of b.block) positions.set(n.id, {
-      x: x + n.position.x - b.left, y: y + n.position.y - b.top,
-    });
-    column = Math.max(column, b.w);
-    y += b.h + gap;
+  // Keep the complete network visible in bounded semantic columns.
+  const order = ['titular','proxy_provider','proxy','device','business_center','platform_account','browser_profile','ad_account','campaign'];
+  const positionsById = new Map<string, {x:number;y:number}>();
+  let columnX = 40;
+  for (const type of [...order, ...new Set(nodes.map(n=>n.type || '').filter(t=>!order.includes(t)))]) {
+    const members = nodes.filter(n=>n.type===type).sort((a,b)=>a.id.localeCompare(b.id));
+    if (!members.length) continue;
+    const rows = Math.min(7, members.length);
+    members.forEach((n,i)=>positionsById.set(n.id,{
+      x:columnX + Math.floor(i/rows)*(width+48), y:40+(i%rows)*(height+48)
+    }));
+    columnX += Math.ceil(members.length/rows)*(width+48)+100;
   }
-  return { nodes: nodes.map(n => ({ ...n, position: positions.get(n.id)! })), edges };
+  return {nodes:nodes.map(n=>({...n,position:positionsById.get(n.id)!})),edges};
 }
 
 export function useInfraMapLayout(

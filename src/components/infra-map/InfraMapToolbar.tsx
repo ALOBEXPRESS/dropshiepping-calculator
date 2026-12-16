@@ -256,7 +256,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 max-h-[28vh] overflow-y-auto bg-[#0c0e14]/95 backdrop-blur-md border-b border-white/[0.08] text-foreground z-20 w-full select-none">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#0c0e14]/95 backdrop-blur-md border-b border-white/[0.08] text-foreground z-20 w-full select-none overflow-visible">
       {/* Left: Structured Command Clusters */}
       <div className="flex items-center gap-2 min-w-0 flex-wrap py-0.5">
         {/* Search Combobox */}

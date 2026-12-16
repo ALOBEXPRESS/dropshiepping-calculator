@@ -17,7 +17,7 @@ export const BusinessCenterNode = React.memo(function BusinessCenterNode({
           <PlatformLogo platform={platform} className="w-4 h-4" colored={false} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold text-zinc-100 truncate leading-tight">
+          <p className="text-[14px] font-semibold text-zinc-100 truncate leading-tight">
             {nodeData.label}
           </p>
           {nodeData.sublabel && (
@@ -27,7 +27,7 @@ export const BusinessCenterNode = React.memo(function BusinessCenterNode({
       </div>
       <div className="flex items-center gap-2">
         {nodeData.country && <CountryTag country={nodeData.country} />}
-        <span className="text-[9px] font-medium px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-300 border border-violet-500/20">
+        <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-300 border border-violet-500/20">
           BC
         </span>
       </div>

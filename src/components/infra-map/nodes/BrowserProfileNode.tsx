@@ -33,7 +33,7 @@ export const BrowserProfileNode = React.memo(function BrowserProfileNode({
           <Globe className="w-4 h-4 text-[#67E8F9]" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold text-zinc-100 truncate leading-tight">
+          <p className="text-[14px] font-semibold text-zinc-100 truncate leading-tight">
             {nodeData.label}
           </p>
           {nodeData.sublabel && <MonoLabel>{nodeData.sublabel}</MonoLabel>}
@@ -42,7 +42,7 @@ export const BrowserProfileNode = React.memo(function BrowserProfileNode({
       <div className="flex items-center gap-2 flex-wrap">
         {nodeData.status && <StatusBadge status={nodeData.status} />}
         {toolLabel && toolColor && (
-          <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded border ${toolColor}`}>
+          <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded border ${toolColor}`}>
             {toolLabel}
           </span>
         )}

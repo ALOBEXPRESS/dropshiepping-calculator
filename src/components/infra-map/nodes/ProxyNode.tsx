@@ -24,7 +24,7 @@ export const ProxyNode = React.memo(function ProxyNode({ data }: NodeProps) {
           <Shield className="w-4 h-4 text-[#FF4D00]" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold text-zinc-100 truncate leading-tight">
+          <p className="text-[14px] font-semibold text-zinc-100 truncate leading-tight">
             {nodeData.label}
           </p>
           {nodeData.sublabel && <MonoLabel>{nodeData.sublabel}</MonoLabel>}
@@ -34,7 +34,7 @@ export const ProxyNode = React.memo(function ProxyNode({ data }: NodeProps) {
         {nodeData.status && <StatusBadge status={nodeData.status} />}
         {nodeData.country && <CountryTag country={nodeData.country} />}
         {typeLabel && (
-          <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#FF4D00]/10 text-[#FF4D00] border border-[#FF4D00]/20">
+          <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#FF4D00]/10 text-[#FF4D00] border border-[#FF4D00]/20">
             {typeLabel}
           </span>
         )}

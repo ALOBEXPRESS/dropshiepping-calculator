@@ -15,11 +15,11 @@ export const TitularNode = React.memo(function TitularNode({ data }: NodeProps) 
           <User className="w-4 h-4 text-zinc-400" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold text-zinc-100 truncate leading-tight">
+          <p className="text-[14px] font-semibold text-zinc-100 truncate leading-tight">
             {nodeData.label}
           </p>
           {docType && (
-            <span className="text-[10px] text-zinc-500 uppercase font-medium tracking-wider">
+            <span className="text-[12px] text-zinc-500 uppercase font-medium tracking-wider">
               {docType === 'cpf' ? 'CPF ***.***.***-**' : docType.toUpperCase()}
             </span>
           )}

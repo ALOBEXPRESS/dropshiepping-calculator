@@ -22,11 +22,11 @@ export const PlatformAccountNode = React.memo(function PlatformAccountNode({
           <Logo className="w-4 h-4" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold text-zinc-100 truncate leading-tight">
+          <p className="text-[14px] font-semibold text-zinc-100 truncate leading-tight">
             {nodeData.label}
           </p>
           {nodeData.sublabel && (
-            <span className={`text-[10px] truncate block ${badgeText}`}>
+            <span className={`text-[12px] truncate block ${badgeText}`}>
               {nodeData.sublabel}
             </span>
           )}
@@ -34,7 +34,7 @@ export const PlatformAccountNode = React.memo(function PlatformAccountNode({
       </div>
       <div className="flex items-center gap-2">
         {nodeData.country && <CountryTag country={nodeData.country} />}
-        <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded ${badgeBg} ${badgeText} ${badgeBorder} border`}>
+        <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${badgeBg} ${badgeText} ${badgeBorder} border`}>
           {details.name}
         </span>
       </div>

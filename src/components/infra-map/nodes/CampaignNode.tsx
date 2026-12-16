@@ -16,11 +16,11 @@ export const CampaignNode = React.memo(function CampaignNode({ data }: NodeProps
           <Megaphone className="w-4 h-4 text-[#22C55E]" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold text-zinc-100 truncate leading-tight">
+          <p className="text-[14px] font-semibold text-zinc-100 truncate leading-tight">
             {nodeData.label}
           </p>
           {budgetAmount != null && (
-            <span className="text-[10px] text-zinc-500">
+            <span className="text-[12px] text-zinc-500">
               {budgetType === 'daily' ? 'Diário' : 'Total'}: R${' '}
               {budgetAmount.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </span>

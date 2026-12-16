@@ -26,13 +26,13 @@ interface BaseNodeProps {
 
 const SIZE_CLASSES: Record<NodeSize, string> = {
   small:  'w-[170px] text-[11px]',
-  medium: 'w-[220px] text-xs',
+  medium: 'w-[260px] text-sm',
   large:  'w-[280px] text-sm',
 };
 
 const SIZE_PADDING: Record<NodeSize, string> = {
   small:  'px-2.5 py-2',
-  medium: 'px-3.5 py-3',
+  medium: 'px-4 py-4',
   large:  'px-4 py-3.5',
 };
 

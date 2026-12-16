@@ -20,7 +20,7 @@ export const DeviceNode = React.memo(function DeviceNode({ data }: NodeProps) {
           size="sm"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold text-zinc-100 truncate leading-tight">
+          <p className="text-[14px] font-semibold text-zinc-100 truncate leading-tight">
             {nodeData.label}
           </p>
           {deviceType && (

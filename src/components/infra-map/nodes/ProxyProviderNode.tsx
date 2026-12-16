@@ -13,7 +13,7 @@ export const ProxyProviderNode = React.memo(function ProxyProviderNode({
       <div className="flex items-center gap-2.5">
         <ProviderLogo name={nodeData.label} className="w-8 h-8" size="sm" />
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold text-zinc-100 truncate leading-tight">
+          <p className="text-[14px] font-semibold text-zinc-100 truncate leading-tight">
             {nodeData.label}
           </p>
           {nodeData.sublabel && (

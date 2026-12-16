@@ -18,7 +18,7 @@ export const AdAccountNode = React.memo(function AdAccountNode({ data }: NodePro
           <PlatformLogo platform={platform} className="w-4 h-4" colored={false} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-semibold text-zinc-100 truncate leading-tight">
+          <p className="text-[14px] font-semibold text-zinc-100 truncate leading-tight">
             {nodeData.label}
           </p>
           {nodeData.sublabel && (
