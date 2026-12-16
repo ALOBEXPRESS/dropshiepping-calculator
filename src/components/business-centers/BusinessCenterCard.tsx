@@ -6,8 +6,6 @@ import {
   Check,
   Megaphone,
   ExternalLink,
-  User,
-  FileText,
   Hash,
   Smartphone,
   FlaskConical,
@@ -22,7 +20,6 @@ import {
   getPlatformLogo,
   getPlatformColor,
 } from '@/components/ui/PlatformLogos';
-import { formatCpf, formatCnpj } from '@/utils/inputMasks';
 import { getIdBoxTheme } from './businessCentersUtils';
 
 interface BusinessCenterCardProps {
@@ -123,63 +120,9 @@ export const BusinessCenterCard: React.FC<BusinessCenterCardProps> = React.memo(
 
         {/* ── Box 1: Empresa & Titular & Metadados (Legal & Compliance) ── */}
         <div className="text-xs space-y-2.5 p-3.5 rounded-xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/25 via-zinc-900/85 to-zinc-950/95 shadow-sm hover:border-emerald-500/50 transition-colors">
-          {/* Dados da Empresa */}
-          {(center.company_legal_name || center.company_cnpj) && (
-            <div className="space-y-1.5 pb-2.5 border-b border-emerald-500/15">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-emerald-400" />
-                  Empresa
-                </span>
-                {center.company_status && (
-                  <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wide ${
-                      center.company_status === 'Ativa'
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-[0_0_8px_rgba(16,185,129,0.25)]'
-                        : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                    }`}
-                  >
-                    {center.company_status}
-                  </span>
-                )}
-              </div>
-              {center.company_legal_name && (
-                <p className="text-white font-bold truncate text-xs tracking-tight" title={center.company_legal_name}>
-                  {center.company_legal_name}
-                </p>
-              )}
-              <div className="flex items-center gap-2 text-[10px] text-zinc-400 font-mono flex-wrap">
-                {center.company_cnpj && (
-                  <span className="bg-zinc-900/90 px-1.5 py-0.5 rounded border border-emerald-500/20 text-zinc-200">
-                    CNPJ: <span className="text-emerald-300 font-semibold">{formatCnpj(center.company_cnpj)}</span>
-                  </span>
-                )}
-                {center.company_state_registration && (
-                  <span className="bg-zinc-900/90 px-1.5 py-0.5 rounded border border-zinc-800 text-zinc-300">
-                    IE: {center.company_state_registration}
-                  </span>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Dados do Titular */}
-          {(center.holder_name || center.holder_cpf) && (
-            <div className="space-y-1 pb-2 border-b border-emerald-500/15 text-[11px]">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-cyan-400" />
-                Titular Responsável
-              </span>
-              <p className="text-zinc-200 font-semibold truncate" title={center.holder_name || undefined}>
-                {center.holder_name || '—'}
-                {center.holder_cpf && (
-                  <span className="text-cyan-300/90 font-mono text-[10px] ml-1.5 font-normal">
-                    ({formatCpf(center.holder_cpf)})
-                  </span>
-                )}
-              </p>
-            </div>
-          )}
+          <Link className="mb-2 inline-block text-xs text-emerald-400 hover:underline" to={'/portfolios-empresariais?center=' + center.id}>
+            Portfólio empresarial
+          </Link>
 
           {/* Metadados geográficos / moeda */}
           <div className="flex items-center gap-1.5 text-[10px] text-zinc-400 flex-wrap pt-0.5">

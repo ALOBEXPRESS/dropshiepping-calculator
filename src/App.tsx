@@ -48,6 +48,7 @@ const Proxies = lazy(() => import('./pages/ProxiesPage'));
 const ProxyProviders = lazy(() => import('./pages/ProxyProvidersPage'));
 const Devices = lazy(() => import('./pages/DevicesPage'));
 const BrowserProfiles = lazy(() => import('./pages/BrowserProfilesPage'));
+const BusinessPortfolios = lazy(() => import('./pages/BusinessPortfoliosPage'));
 const BusinessCenters = lazy(() => import('./pages/BusinessCentersPage'));
 const InfraMap = lazy(() => import('./pages/InfraMapPage').then(m => ({ default: m.InfraMapPage })));
 const ResponsaveisPg = lazy(() => import('./pages/ResponsaveisPage'));
@@ -192,12 +193,12 @@ const BrowserProfilesRoutePage = () => (
   </ProtectedRoute>
 );
 
-const BusinessCentersRoutePage = () => (
+const BusinessCentersRoutePage = ({ portfolios = false }) => (
   <ProtectedRoute>
     <AdminRoute>
     <Layout>
       <Suspense fallback={<LoadingState />}>
-        <BusinessCenters />
+        {portfolios ? <BusinessPortfolios /> : <BusinessCenters />}
       </Suspense>
     </Layout>
     </AdminRoute>
@@ -298,6 +299,7 @@ function App() {
               <Route path="/perfis-navegador" element={<BrowserProfilesRoutePage />} />
               <Route path="/contas/perfis-navegador" element={<BrowserProfilesRoutePage />} />
               <Route path="/contas/perfis-de-navegador" element={<BrowserProfilesRoutePage />} />
+              <Route path="/portfolios-empresariais" element={<BusinessCentersRoutePage portfolios />} />
               <Route path="/business-centers" element={<BusinessCentersRoutePage />} />
               <Route path="/contas/business-centers" element={<BusinessCentersRoutePage />} />
               <Route path="/responsaveis" element={<ResponsaveisRoutePage />} />

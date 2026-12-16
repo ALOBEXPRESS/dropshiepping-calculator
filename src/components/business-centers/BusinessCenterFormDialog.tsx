@@ -9,8 +9,6 @@ import {
   Check,
   CheckCircle2,
   Sparkles,
-  User,
-  FileText,
   Loader2,
   ArrowLeft,
   Shield,
@@ -64,11 +62,6 @@ import {
   getPlatformLogo,
   getPlatformColor,
 } from '@/components/ui/PlatformLogos';
-import {
-  formatCpf,
-  formatCnpj,
-  formatDateBr,
-} from '@/utils/inputMasks';
 
 interface BusinessCenterFormDialogProps {
   open: boolean;
@@ -392,7 +385,7 @@ export const BusinessCenterFormDialog: React.FC<BusinessCenterFormDialogProps> =
                 <DialogDescription className="text-xs text-zinc-400">
                   {currentStep === 1
                     ? 'Selecione a plataforma do Business Center que deseja configurar.'
-                    : 'Preencha os dados de identificação, titular e empresa de forma organizada.'}
+                    : 'Preencha os dados operacionais e de identificação do Business Center.'}
                 </DialogDescription>
               </div>
             </div>
@@ -782,191 +775,11 @@ export const BusinessCenterFormDialog: React.FC<BusinessCenterFormDialogProps> =
                     </div>
                   </div>
 
-                  {/* ── SEÇÃO 2: Dados do Titular / Responsável ── */}
-                  <div className="p-5 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 space-y-4">
-                    <div className="flex items-center gap-2 pb-2 border-b border-zinc-800/80">
-                      <User className="w-4 h-4 text-cyan-400" />
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-200">
-                        2. Dados do Titular / Responsável
-                      </h4>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {/* Titular */}
-                      <div className="space-y-1.5">
-                        <Label htmlFor="holder_name" className="text-xs font-medium text-zinc-300">
-                          Titular
-                        </Label>
-                        <Input
-                          id="holder_name"
-                          {...register('holder_name')}
-                          placeholder="Nome completo do titular responsável"
-                          className="bg-zinc-950 border-zinc-800 text-xs h-10 text-white placeholder:text-zinc-600"
-                        />
-                      </div>
-
-                      {/* CPF do titular */}
-                      <div className="space-y-1.5">
-                        <Label htmlFor="holder_cpf" className="text-xs font-medium text-zinc-300">
-                          CPF do titular
-                        </Label>
-                        <Controller
-                          name="holder_cpf"
-                          control={control}
-                          render={({ field }) => (
-                            <Input
-                              id="holder_cpf"
-                              placeholder="000.000.000-00"
-                              value={field.value ?? ''}
-                              onChange={(e) => field.onChange(formatCpf(e.target.value))}
-                              className="bg-zinc-950 border-zinc-800 font-mono text-xs h-10 text-white placeholder:text-zinc-600"
-                            />
-                          )}
-                        />
-                      </div>
-
-                      {/* RG do titular */}
-                      <div className="space-y-1.5">
-                        <Label htmlFor="holder_rg" className="text-xs font-medium text-zinc-300">
-                          RG do titular
-                        </Label>
-                        <Input
-                          id="holder_rg"
-                          {...register('holder_rg')}
-                          placeholder="Ex.: 12.345.678-9"
-                          className="bg-zinc-950 border-zinc-800 font-mono text-xs h-10 text-white placeholder:text-zinc-600"
-                        />
-                      </div>
-
-                      {/* Data de nascimento */}
-                      <div className="space-y-1.5">
-                        <Label htmlFor="holder_birth_date" className="text-xs font-medium text-zinc-300">
-                          Data de nascimento
-                        </Label>
-                        <Controller
-                          name="holder_birth_date"
-                          control={control}
-                          render={({ field }) => (
-                            <Input
-                              id="holder_birth_date"
-                              placeholder="DD/MM/AAAA"
-                              value={field.value ?? ''}
-                              onChange={(e) => field.onChange(formatDateBr(e.target.value))}
-                              className="bg-zinc-950 border-zinc-800 font-mono text-xs h-10 text-white placeholder:text-zinc-600"
-                            />
-                          )}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* ── SEÇÃO 3: Dados da Empresa ── */}
-                  <div className="p-5 rounded-2xl border border-zinc-800/80 bg-zinc-900/40 space-y-4">
-                    <div className="flex items-center gap-2 pb-2 border-b border-zinc-800/80">
-                      <FileText className="w-4 h-4 text-emerald-400" />
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-200">
-                        3. Dados da Empresa
-                      </h4>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {/* Nome legal da empresa */}
-                      <div className="space-y-1.5 sm:col-span-2">
-                        <Label htmlFor="company_legal_name" className="text-xs font-medium text-zinc-300">
-                          Nome legal da empresa / Razão Social
-                        </Label>
-                        <Input
-                          id="company_legal_name"
-                          {...register('company_legal_name')}
-                          placeholder="Ex.: Alob Express Comércio Digital Ltda"
-                          className="bg-zinc-950 border-zinc-800 text-xs h-10 text-white placeholder:text-zinc-600"
-                        />
-                      </div>
-
-                      {/* CNPJ */}
-                      <div className="space-y-1.5">
-                        <Label htmlFor="company_cnpj" className="text-xs font-medium text-zinc-300">
-                          CNPJ
-                        </Label>
-                        <Controller
-                          name="company_cnpj"
-                          control={control}
-                          render={({ field }) => (
-                            <Input
-                              id="company_cnpj"
-                              placeholder="00.000.000/0000-00"
-                              value={field.value ?? ''}
-                              onChange={(e) => field.onChange(formatCnpj(e.target.value))}
-                              className="bg-zinc-950 border-zinc-800 font-mono text-xs h-10 text-white placeholder:text-zinc-600"
-                            />
-                          )}
-                        />
-                      </div>
-
-                      {/* Inscrição Estadual */}
-                      <div className="space-y-1.5">
-                        <Label htmlFor="company_state_registration" className="text-xs font-medium text-zinc-300">
-                          Inscrição Estadual
-                        </Label>
-                        <Input
-                          id="company_state_registration"
-                          {...register('company_state_registration')}
-                          placeholder="Ex.: 123.456.789.000 ou Isento"
-                          className="bg-zinc-950 border-zinc-800 font-mono text-xs h-10 text-white placeholder:text-zinc-600"
-                        />
-                      </div>
-
-                      {/* Situação cadastral (dropdown) */}
-                      <div className="space-y-1.5 sm:col-span-2">
-                        <Label htmlFor="company_status" className="text-xs font-medium text-zinc-300">
-                          Situação cadastral
-                        </Label>
-                        <Controller
-                          name="company_status"
-                          control={control}
-                          render={({ field }) => (
-                            <Select value={field.value || 'Ativa'} onValueChange={field.onChange}>
-                              <SelectTrigger id="company_status" className="bg-zinc-950 border-zinc-800 text-xs h-10 text-white">
-                                <SelectValue placeholder="Selecione a situação cadastral" />
-                              </SelectTrigger>
-                              <SelectContent className="bg-zinc-900 border-zinc-800 text-white">
-                                <SelectItem value="Ativa">
-                                  <span className="flex items-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                                    Ativa (Regular)
-                                  </span>
-                                </SelectItem>
-                                <SelectItem value="Suspensa">
-                                  <span className="flex items-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-amber-400" />
-                                    Suspensa
-                                  </span>
-                                </SelectItem>
-                                <SelectItem value="Inapta">
-                                  <span className="flex items-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-orange-400" />
-                                    Inapta
-                                  </span>
-                                </SelectItem>
-                                <SelectItem value="Baixada">
-                                  <span className="flex items-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-rose-400" />
-                                    Baixada
-                                  </span>
-                                </SelectItem>
-                                <SelectItem value="Nula">
-                                  <span className="flex items-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-zinc-400" />
-                                    Nula
-                                  </span>
-                                </SelectItem>
-                              </SelectContent>
-                            </Select>
-                          )}
-                        />
-                      </div>
-                    </div>
-                  </div>
+                  {center && (
+                    <Link className="text-sm text-emerald-400 hover:underline" to={'/portfolios-empresariais?center=' + center.id}>
+                      Editar dados do titular e da empresa no portfólio
+                    </Link>
+                  )}
 
                   {/* ── SEÇÃO 4: Vínculo de Contas de Plataforma (N:N TikTok e Meta) ── */}
                   {(selectedPlatform === 'tiktok' || selectedPlatform === 'meta') && (

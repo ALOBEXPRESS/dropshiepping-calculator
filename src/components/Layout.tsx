@@ -106,6 +106,15 @@ const NAV_ROUTES: {
       ],
     },
     {
+      to: '/portfolios-empresariais',
+      label: 'Portfólios Empresariais',
+      adminOnly: true,
+      accent: 'text-emerald-400',
+      dot: 'bg-emerald-400',
+      dotMuted: 'bg-emerald-400/40',
+      active: 'bg-emerald-500/15 text-emerald-400 font-semibold',
+    },
+    {
       to: '/business-centers',
       aliases: ['/contas/business-centers'],
       label: 'Business Centers',

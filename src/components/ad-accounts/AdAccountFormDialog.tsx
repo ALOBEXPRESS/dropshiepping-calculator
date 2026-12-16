@@ -771,7 +771,7 @@ export const AdAccountFormDialog: React.FC<AdAccountFormDialogProps> = ({
                                 </div>
 
                                 <p className="text-[10px] text-zinc-500 italic">
-                                  * Razão social, setor, contatos, site e dados fiscais são editados exclusivamente em Business Centers.
+                                  * Edite a razão social e os dados fiscais em Portfólios Empresariais. Setor, contatos e site ficam em Business Centers.
                                 </p>
                               </div>
                             );

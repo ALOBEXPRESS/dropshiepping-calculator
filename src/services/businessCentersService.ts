@@ -14,6 +14,23 @@ import type {
   RelationshipStatus,
 } from '@/types/businessCenters';
 
+// Keep existing consumers of the Business Center service on the portfolio's current data.
+function withPortfolio(center: BusinessCenter & { business_portfolios?: Partial<BusinessCenter> | Partial<BusinessCenter>[] | null }): BusinessCenter {
+  const { business_portfolios: relation, ...operational } = center;
+  const portfolio = Array.isArray(relation) ? relation[0] : relation;
+  return {
+    ...operational,
+    holder_name: portfolio?.holder_name ?? null,
+    holder_cpf: portfolio?.holder_cpf ?? null,
+    holder_rg: portfolio?.holder_rg ?? null,
+    holder_birth_date: portfolio?.holder_birth_date ?? null,
+    company_legal_name: portfolio?.company_legal_name ?? null,
+    company_cnpj: portfolio?.company_cnpj ?? null,
+    company_state_registration: portfolio?.company_state_registration ?? null,
+    company_status: portfolio?.company_status ?? null,
+  };
+}
+
 export class BusinessCentersService {
   /**
    * Lista todos os business centers da organização com contagem de ad_accounts e contas vinculadas.
@@ -26,7 +43,7 @@ export class BusinessCentersService {
 
     let query = supabase
       .from('business_centers')
-      .select('*')
+      .select('*, business_portfolios(holder_name,holder_cpf,holder_rg,holder_birth_date,company_legal_name,company_cnpj,company_state_registration,company_status)')
       .eq('organization_id', organizationId)
       .order('created_at', { ascending: false });
 
@@ -125,7 +142,7 @@ export class BusinessCentersService {
           : [];
 
       return {
-        ...bc,
+        ...withPortfolio(bc),
         device_ids: resolvedDevices,
         testador_ids: resolvedTestadorIds,
         ad_account_count: countMap.get(bc.id) ?? 0,
@@ -146,7 +163,7 @@ export class BusinessCentersService {
 
     const { data: center, error } = await supabase
       .from('business_centers')
-      .select('*')
+      .select('*, business_portfolios(holder_name,holder_cpf,holder_rg,holder_birth_date,company_legal_name,company_cnpj,company_state_registration,company_status)')
       .eq('organization_id', organizationId)
       .eq('id', id)
       .maybeSingle();
@@ -180,7 +197,7 @@ export class BusinessCentersService {
         : [];
 
     return {
-      ...(center as BusinessCenter),
+      ...withPortfolio(center as BusinessCenter),
       device_ids: resolvedDeviceIds,
       ad_account_count: count ?? 0,
       linked_account_count: linkedAccounts.length,
