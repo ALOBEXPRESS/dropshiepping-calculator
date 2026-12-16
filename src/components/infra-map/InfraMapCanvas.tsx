@@ -6,12 +6,14 @@ import {
   Background,
   BackgroundVariant,
   useReactFlow,
+  useStore,
   applyNodeChanges,
   type NodeChange,
   type OnNodeDrag,
 } from '@xyflow/react';
 import type { Node, Edge, Viewport } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import './infra-map.css';
 
 import { ProxyProviderNode } from './nodes/ProxyProviderNode';
 import { ProxyNode } from './nodes/ProxyNode';
@@ -69,6 +71,7 @@ export const InfraMapCanvas: React.FC<InfraMapCanvasProps> = ({
   onViewportChange,
 }) => {
   const { fitView, setViewport } = useReactFlow();
+  const miniWidth = useStore(state => Math.max(96, Math.min(220, Math.round(state.width * 0.32))));
   const [nodes, setNodes] = React.useState<Node[]>(inputNodes);
   const lastAppliedVpRef = React.useRef<string | null>(null);
   const fitViewDoneRef = React.useRef(false);
@@ -105,7 +108,7 @@ export const InfraMapCanvas: React.FC<InfraMapCanvasProps> = ({
       fitViewDoneRef.current = true;
       const timer = setTimeout(() => {
         fitView({
-          padding: 0.15,
+          padding: 0.11,
           includeHiddenNodes: false,
         });
       }, 100);
@@ -114,7 +117,7 @@ export const InfraMapCanvas: React.FC<InfraMapCanvasProps> = ({
   }, [nodes.length, savedViewport, setViewport, fitView]);
 
   return (
-    <div className="w-full h-full relative overflow-hidden bg-[#090a0d]">
+    <div className="infra-canvas w-full h-full relative overflow-hidden bg-[#0b1018]">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -160,7 +163,7 @@ export const InfraMapCanvas: React.FC<InfraMapCanvasProps> = ({
           gap={24}
           size={1.2}
           color="rgba(255, 255, 255, 0.08)"
-          className="bg-[#090a0d]"
+          className="bg-[#0b1018]"
         />
 
         {/* Floating Zoom & Pan Controls */}
@@ -169,19 +172,24 @@ export const InfraMapCanvas: React.FC<InfraMapCanvasProps> = ({
           showFitView
           showInteractive
           position="bottom-left"
-          className="!mb-14 !ml-2 bg-card/90 backdrop-blur-md border border-border/80 text-foreground rounded-lg shadow-xl overflow-hidden [&>button]:!bg-transparent [&>button]:!border-border/60 [&>button]:!fill-foreground [&>button:hover]:!bg-accent"
+          className="!mb-4 !ml-4 bg-card/90 backdrop-blur-md border border-border/80 text-foreground rounded-lg shadow-xl overflow-hidden [&>button]:!bg-transparent [&>button]:!border-border/60 [&>button]:!fill-foreground [&>button:hover]:!bg-accent"
         />
 
         {/* High-tech MiniMap */}
         <MiniMap
           nodeColor={(node) => {
             const type = node.type as InfraNodeType;
-            return NODE_COLORS[type] || '#6B7280';
+            return String(node.data.customColor || NODE_COLORS[type] || '#64748b');
           }}
-          bgColor="#090a0d"
-          maskColor="rgba(9, 10, 13, 0.75)"
+          bgColor="#0b1018"
+          maskColor="rgba(3, 7, 15, 0.64)"
+          maskStrokeColor="#5eead4"
+          maskStrokeWidth={2}
+          nodeStrokeColor={node => node.data.isCritical ? "#ff526b" : node.data.hasAlert ? "#fbbf24" : "transparent"}
+          nodeStrokeWidth={8}
+          style={{ width: miniWidth, height: Math.round(miniWidth * 0.68) }}
           position="bottom-right"
-          className="!m-4 !w-44 !h-32 bg-[#090a0d]/90 backdrop-blur-md border border-white/10 rounded-xl shadow-2xl overflow-hidden"
+          className="!m-4  bg-[#0b1018]/90 backdrop-blur-md border border-white/10 rounded-xl shadow-2xl overflow-hidden"
           zoomable
           pannable
         />

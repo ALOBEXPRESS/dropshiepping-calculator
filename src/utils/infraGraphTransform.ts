@@ -55,6 +55,7 @@ export interface InfraNodeData extends Record<string, unknown> {
   isHighlighted?: boolean;
   isDimmed?: boolean;
   hasAlert?: boolean;
+  isCritical?: boolean;
   alertTypes?: string[];
   nodeSize?: 'small' | 'medium' | 'large';
   customColor?: string | null;
@@ -262,11 +263,13 @@ export function applyHealthAlerts(
   nodes: RFNode<InfraNodeData>[],
   alerts: HealthAlert[]
 ): RFNode<InfraNodeData>[] {
+  const critical = new Set<string>();
   const alertNodeMap = new Map<string, string[]>();
 
   for (const alert of alerts) {
     if (alert.severity === 'info') continue;
     for (const nodeId of alert.nodeIds) {
+      if (alert.severity === 'error') critical.add(nodeId);
       const current = alertNodeMap.get(nodeId) ?? [];
       current.push(alert.type);
       alertNodeMap.set(nodeId, current);
@@ -281,6 +284,7 @@ export function applyHealthAlerts(
       data: {
         ...n.data,
         hasAlert: true,
+        isCritical: critical.has(n.id),
         alertTypes,
       },
     };

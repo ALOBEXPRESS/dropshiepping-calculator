@@ -189,7 +189,7 @@ export const HealthKpis: React.FC<HealthKpisProps> = ({
                 )}
               >
                 <AlertTriangle className="w-3.5 h-3.5" />
-                {totalIssues} {totalIssues === 1 ? 'Alerta Encontrado' : 'Alertas Encontrados'}
+                {totalIssues} {totalIssues === 1 ? 'tipo de alerta' : 'tipos de alerta'}
               </Badge>
 
               {totalErrors > 0 && (
@@ -236,7 +236,7 @@ export const HealthKpis: React.FC<HealthKpisProps> = ({
 
       {/* Alert Chips (collapsible) */}
       {!collapsed && alertMap.size > 0 && (
-        <div className="px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="px-4 py-2.5 flex items-center gap-2 flex-wrap max-h-32 overflow-y-auto">
           {Array.from(alertMap.entries()).map(([type, { count, meta }]) => {
             const Icon = meta.icon;
             const isSelected = selectedAlertType === type;
@@ -249,7 +249,7 @@ export const HealthKpis: React.FC<HealthKpisProps> = ({
                 onClick={() => onAlertTypeClick(type)}
                 title={`${meta.description} (clique para isolar no mapa)`}
                 className={cn(
-                  'flex items-center gap-2 px-3 py-1.5 rounded-lg border text-left transition-all shrink-0 cursor-pointer',
+                  'flex items-center gap-2 px-3 min-h-9 py-2 rounded-lg border text-left transition-all max-w-full cursor-pointer',
                   'hover:scale-[1.02] active:scale-[0.98]',
                   isSelected
                     ? isError
@@ -266,7 +266,7 @@ export const HealthKpis: React.FC<HealthKpisProps> = ({
                     isError ? 'text-rose-400' : 'text-amber-400'
                   )}
                 />
-                <span className="text-xs font-medium leading-none whitespace-nowrap">
+                <span className="text-[13px] font-medium leading-tight">
                   {meta.label}
                 </span>
                 <span

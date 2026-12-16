@@ -12,9 +12,9 @@ export const NODE_SIZE_CONFIG: Record<
   NodeSize,
   { width: number; height: number; nodesep: number; ranksep: number }
 > = {
-  small:  { width: 170, height: 72,  nodesep: 45, ranksep: 95 },
-  medium: { width: 220, height: 88,  nodesep: 60, ranksep: 120 },
-  large:  { width: 280, height: 108, nodesep: 75, ranksep: 145 },
+  small:  { width: 170, height: 72,  nodesep: 39, ranksep: 95 },
+  medium: { width: 220, height: 88,  nodesep: 42, ranksep: 120 },
+  large:  { width: 280, height: 108, nodesep: 52, ranksep: 145 },
 };
 
 function runDagreLayout(
@@ -305,6 +305,45 @@ function runPlatformClusteredLayout(
   return { nodes: finalNodes, edges };
 }
 
+// Pack independent networks into columns without changing their internal routing.
+function packNetworks(nodes: LayoutedNodes, edges: LayoutedEdges, size: NodeSize) {
+  const graph = new dagre.graphlib.Graph({ directed: false });
+  for (const n of nodes) graph.setNode(n.id, {});
+  for (const e of edges) {
+    if (graph.hasNode(e.source) && graph.hasNode(e.target)) graph.setEdge(e.source, e.target);
+  }
+  const groups = dagre.graphlib.alg.components(graph);
+  if (groups.length < 2) return runDagreLayout(nodes, edges, 'LR', size);
+  const { width, height } = NODE_SIZE_CONFIG[size];
+  const byId = new Map(nodes.map(n => [n.id, n]));
+  const blocks = groups.map(ids => {
+    const members = new Set(ids);
+    const block = runDagreLayout(ids.map(id => byId.get(id)!),
+      edges.filter(e => members.has(e.source) && members.has(e.target)), 'LR', size).nodes;
+    const xs = block.map(n => n.position.x);
+    const ys = block.map(n => n.position.y);
+    const left = Math.min(...xs), top = Math.min(...ys);
+    return { block, left, top, w: Math.max(...xs) - left + width, h: Math.max(...ys) - top + height };
+  }).sort((a,b) => b.h - a.h || b.w - a.w);
+  const gap = 84;
+  const limit = Math.max(blocks[0].h, Math.sqrt(blocks.reduce((area,b) =>
+    area + (b.w + gap) * (b.h + gap), 0) / 1.9));
+  const positions = new Map<string, { x: number; y: number }>();
+  let x = 0, y = 0, column = 0;
+  for (const b of blocks) {
+    if (y && y + b.h > limit) {
+      x += column + gap;
+      y = column = 0;
+    }
+    for (const n of b.block) positions.set(n.id, {
+      x: x + n.position.x - b.left, y: y + n.position.y - b.top,
+    });
+    column = Math.max(column, b.w);
+    y += b.h + gap;
+  }
+  return { nodes: nodes.map(n => ({ ...n, position: positions.get(n.id)! })), edges };
+}
+
 export function useInfraMapLayout(
   nodes: LayoutedNodes,
   edges: LayoutedEdges,
@@ -320,7 +359,9 @@ export function useInfraMapLayout(
     } else if (groupingMode === 'platform') {
       dagreResult = runPlatformClusteredLayout(nodes, edges, nodeSize);
     } else {
-      dagreResult = runDagreLayout(nodes, edges, 'LR', nodeSize);
+      dagreResult = customPositions && Object.keys(customPositions).length
+        ? runDagreLayout(nodes, edges, 'LR', nodeSize)
+        : packNetworks(nodes, edges, nodeSize);
     }
 
     if (!customPositions || Object.keys(customPositions).length === 0) {

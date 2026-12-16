@@ -53,13 +53,13 @@ export const BaseNode = React.memo(function BaseNode({
   return (
     <div
       className={cn(
-        'relative rounded-xl border transition-all duration-200 select-none cursor-pointer',
-        'bg-[#12141a]/95 backdrop-blur-md border-white/10 shadow-lg',
-        'hover:border-white/30 hover:shadow-[0_10px_28px_rgba(0,0,0,0.6)] hover:-translate-y-0.5',
+        'infra-card relative rounded-xl border transition-colors duration-150 select-none cursor-pointer',
+        'bg-[#141b26] border-[#334155] shadow-md hover:bg-[#1b2635]',
+        'hover:border-white/30 hover:shadow-[0_10px_28px_rgba(0,0,0,0.6)]',
         SIZE_CLASSES[nodeSize],
-        isHighlighted && 'ring-2 ring-primary border-primary/60 shadow-[0_0_20px_rgba(255,107,0,0.25)]',
-        hasAlert && !isHighlighted && 'border-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.2)] ring-1 ring-rose-500/30',
-        isDimmed && 'opacity-20 pointer-events-none grayscale',
+        isHighlighted && 'ring-2 ring-teal-400 border-teal-300/60',
+        hasAlert && !isHighlighted && (data.isCritical ? 'border-rose-500/70' : 'border-amber-400/60'),
+        isDimmed && (data.isCritical ? 'opacity-75' : 'opacity-40'),
         className
       )}
       style={{ borderLeftColor: color, borderLeftWidth: 3.5 }}
@@ -78,11 +78,11 @@ export const BaseNode = React.memo(function BaseNode({
       {/* Alert badge */}
       {hasAlert && (
         <div
-          className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-600 border-2 border-[#13151a] flex items-center justify-center shadow-lg"
+          className={cn("absolute -top-2 -right-2 w-5 h-5 rounded-full border-2 border-[#13151a] flex items-center justify-center shadow-lg", data.isCritical ? "bg-rose-600" : "bg-amber-400")}
           title={data.alertTypes?.join(', ')}
           aria-label="Alerta de saúde"
         >
-          <AlertTriangle className="w-2.5 h-2.5 text-white" />
+          <AlertTriangle className={cn("w-3 h-3", data.isCritical ? "text-white" : "text-amber-950")} />
         </div>
       )}
 
@@ -101,7 +101,7 @@ export const BaseNode = React.memo(function BaseNode({
 /** Small label text for sublabels / IDs */
 export function MonoLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="font-mono text-[10px] text-zinc-400 truncate block">
+    <span className="font-mono text-[11px] text-slate-300 truncate block">
       {children}
     </span>
   );
@@ -119,14 +119,14 @@ export function StatusBadge({
     active: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
     expired: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
     banned: 'text-red-500 bg-red-500/10 border-red-500/20',
-    inactive: 'text-zinc-400 bg-zinc-800 border-zinc-700',
+    inactive: 'text-slate-300 bg-zinc-800 border-zinc-700',
     paused: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
     disabled: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
-    archived: 'text-zinc-400 bg-zinc-800 border-zinc-700',
+    archived: 'text-slate-300 bg-zinc-800 border-zinc-700',
   };
-  const colorClass = (colorMap ?? defaultColors)[status] ?? 'text-zinc-400 bg-zinc-800 border-zinc-700';
+  const colorClass = (colorMap ?? defaultColors)[status] ?? 'text-slate-300 bg-zinc-800 border-zinc-700';
   return (
-    <span className={cn('flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded border', colorClass)}>
+    <span className={cn('flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded border', colorClass)}>
       <span className="w-1.5 h-1.5 rounded-full bg-current" />
       {status}
     </span>
@@ -136,7 +136,7 @@ export function StatusBadge({
 /** Country flag + code */
 export function CountryTag({ country }: { country: string }) {
   return (
-    <span className="text-[10px] text-zinc-400 font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-800/80 border border-zinc-700/60">
+    <span className="text-[11px] text-slate-300 font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-800/80 border border-zinc-700/60">
       {country}
     </span>
   );

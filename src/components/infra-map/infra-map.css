@@ -1,0 +1,14 @@
+
+.infra-canvas .infra-card .font-semibold.truncate { font-size: 1.1em; line-height: 1.4; }
+.infra-canvas .react-flow__node:is(.selected,:focus-visible) .infra-card {
+  outline: 2px solid #5eead4;
+  outline-offset: 3px;
+}
+.infra-canvas .react-flow__edge:is(.animated,.selected,:hover) .react-flow__edge-path {
+  stroke-opacity: 1 !important;
+  stroke-width: 2.75px !important;
+}
+.infra-canvas .react-flow__controls button { width: 34px; height: 34px; }
+@media (prefers-reduced-motion: reduce) {
+  .infra-canvas * { transition: none !important; animation: none !important; }
+}

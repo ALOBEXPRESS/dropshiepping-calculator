@@ -121,7 +121,7 @@ const InfraMapContent: React.FC = () => {
       localStorage.setItem(`infra_map_group_by_${organizationId || 'default'}`, mode);
     } catch {}
     setTimeout(() => {
-      fitView({ padding: 0.15 });
+      fitView({ duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440, padding: 0.11 });
     }, 100);
   }, [organizationId, fitView]);
 
@@ -612,7 +612,7 @@ const InfraMapContent: React.FC = () => {
     setCustomPositions({});
     toast.success('Layout do mapa redefinido para a organização automática!');
     setTimeout(() => {
-      fitView({ padding: 0.15 });
+      fitView({ duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440, padding: 0.11 });
     }, 60);
   }, [organizationId, groupBy, fitView]);
 
@@ -814,9 +814,10 @@ const InfraMapContent: React.FC = () => {
   }, [handleEdgeClick]);
 
   const handleNodeClick = useCallback((_event: React.MouseEvent, node: Node) => {
+    focusNodes([node.id]);
     setSelectedNode(node);
     setSheetOpen(true);
-  }, []);
+  }, [focusNodes]);
 
   const handlePaneClick = useCallback(() => {
     clearFocus();
@@ -832,7 +833,7 @@ const InfraMapContent: React.FC = () => {
       }
       focusNodes([nodeId]);
       setTimeout(() => {
-        fitView({
+        fitView({ duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440,
           nodes: [{ id: nodeId }],
           maxZoom: 1.2,
           padding: 0.3,
@@ -843,7 +844,7 @@ const InfraMapContent: React.FC = () => {
   );
 
   const handleFitView = useCallback(() => {
-    fitView({ padding: 0.15 });
+    fitView({ duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440, padding: 0.11 });
   }, [fitView]);
 
   const handleResetFocus = useCallback(() => {
@@ -852,7 +853,7 @@ const InfraMapContent: React.FC = () => {
     setFilterOnlyAlerts(false);
     setContextMenu(null);
     setTimeout(() => {
-      fitView({ padding: 0.15 });
+      fitView({ duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440, padding: 0.11 });
     }, 50);
   }, [clearFocus, fitView]);
 
@@ -871,7 +872,7 @@ const InfraMapContent: React.FC = () => {
         const uniqueIds = [...new Set(ids)];
         focusNodes(uniqueIds);
         setTimeout(() => {
-          fitView({
+          fitView({ duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440,
             nodes: uniqueIds.map((id) => ({ id })),
             padding: 0.25,
           });
@@ -974,7 +975,7 @@ const InfraMapContent: React.FC = () => {
         onToggleHideUnused={() => {
           setHideUnused((prev) => !prev);
           setTimeout(() => {
-            fitView({ padding: 0.15 });
+            fitView({ duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440, padding: 0.11 });
           }, 50);
         }}
         unusedCount={unusedCount}

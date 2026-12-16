@@ -27,7 +27,7 @@ export const InfraEdge: React.FC<EdgeProps> = ({
     targetX,
     targetY,
     targetPosition,
-    borderRadius: 8,
+    borderRadius: 14,
   });
 
   const relation = (data as Record<string, unknown> | undefined)?.relation as string | undefined;
@@ -65,9 +65,9 @@ export const InfraEdge: React.FC<EdgeProps> = ({
         <BaseEdge
           id={id}
           path={edgePath}
-          style={{ ...style, cursor: 'pointer' }}
+          style={{ strokeOpacity: isWarning ? 1 : 0.65, ...style, cursor: 'pointer' }}
           markerEnd={markerEnd}
-          className="transition-all hover:stroke-[3.5px] cursor-pointer"
+          className="transition-[stroke-width,stroke-opacity] hover:stroke-[3.5px] cursor-pointer"
         />
         <EdgeLabelRenderer>
           <div
@@ -76,7 +76,7 @@ export const InfraEdge: React.FC<EdgeProps> = ({
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
               pointerEvents: 'all',
             }}
-            className="opacity-0 hover:opacity-100 transition-opacity flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono font-medium select-none shadow-md z-10 border bg-[#06180e]/90 text-emerald-300 border-emerald-500/40 cursor-pointer"
+            className="opacity-0 hover:opacity-100 transition-opacity flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium select-none shadow-md z-10 border bg-[#06180e]/90 text-emerald-300 border-emerald-500/40 cursor-pointer"
             title="Conexão 1:1 Ideal (Clique para personalizar cor e estilo)"
           >
             ✓ 1:1 Ideal
@@ -91,9 +91,9 @@ export const InfraEdge: React.FC<EdgeProps> = ({
       <BaseEdge
         id={id}
         path={edgePath}
-        style={{ ...style, cursor: 'pointer' }}
+        style={{ strokeOpacity: isWarning ? 1 : 0.65, ...style, cursor: 'pointer' }}
         markerEnd={markerEnd}
-        className="transition-all hover:stroke-[3.5px] cursor-pointer"
+        className="transition-[stroke-width,stroke-opacity] hover:stroke-[3.5px] cursor-pointer"
       />
       {label && (
         <EdgeLabelRenderer>
@@ -104,7 +104,7 @@ export const InfraEdge: React.FC<EdgeProps> = ({
               pointerEvents: 'all',
             }}
             className={cn(
-              'group flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono font-medium select-none shadow-md transition-all hover:scale-105 hover:z-50 z-10 border backdrop-blur-md cursor-pointer',
+              'group flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-mono font-medium select-none shadow-md transition-all hover:scale-105 hover:z-50 z-10 border backdrop-blur-md cursor-pointer',
               isWarning && 'bg-[#180a0d]/95 text-rose-300 border-rose-500/50 shadow-rose-950/40',
               isOwner && 'bg-[#1a1406]/95 text-amber-300 border-amber-500/50 shadow-amber-950/40',
               isPartner && 'bg-[#06121f]/95 text-blue-300 border-blue-500/50 shadow-blue-950/40',

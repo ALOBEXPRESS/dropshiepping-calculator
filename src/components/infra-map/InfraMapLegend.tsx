@@ -33,7 +33,7 @@ export const InfraMapLegend: React.FC = () => {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="absolute bottom-6 left-6 z-20 select-none">
+    <div className="absolute bottom-4 left-16 z-20 select-none">
       {/* Collapsed Button or Expanded Card */}
       {!open ? (
         <button
@@ -42,7 +42,7 @@ export const InfraMapLegend: React.FC = () => {
           className={cn(
             'flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/80',
             'bg-card/85 backdrop-blur-md text-foreground shadow-lg hover:bg-accent',
-            'transition-all duration-200 text-xs font-medium cursor-pointer hover:scale-105 active:scale-95'
+            'transition-all duration-200 text-[13px] font-medium cursor-pointer hover:scale-105 active:scale-95'
           )}
           aria-label="Abrir legenda do mapa"
         >
@@ -51,12 +51,12 @@ export const InfraMapLegend: React.FC = () => {
           <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
         </button>
       ) : (
-        <div className="bg-card/95 backdrop-blur-md border border-border/90 rounded-xl shadow-2xl overflow-hidden w-64 animate-in fade-in zoom-in-95 duration-200">
+        <div className="bg-card/95 backdrop-blur-md border border-border/90 rounded-xl shadow-2xl overflow-hidden w-[min(17rem,72vw)] animate-in fade-in zoom-in-95 duration-200">
           {/* Header */}
           <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-border/60 bg-muted/30">
             <div className="flex items-center gap-2">
               <Palette className="w-3.5 h-3.5 text-primary" />
-              <h3 className="text-xs font-semibold text-foreground">
+              <h3 className="text-[13px] font-semibold text-foreground">
                 Legenda de Recursos
               </h3>
             </div>
@@ -72,7 +72,7 @@ export const InfraMapLegend: React.FC = () => {
           </div>
 
           {/* Node Types List */}
-          <div className="p-3 space-y-1.5 max-h-[300px] overflow-y-auto no-scrollbar text-xs">
+          <div className="p-3 space-y-2 max-h-[min(38vh,360px)] overflow-y-auto no-scrollbar text-[13px]">
             {ORDERED_TYPES.map((type) => (
               <div key={type} className="flex items-center gap-2.5 py-0.5">
                 <span

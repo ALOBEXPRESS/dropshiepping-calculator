@@ -42,7 +42,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { InfraNodeType, InfraMapSavedView } from '@/types/infraGraph';
 import type { NodeSize } from '@/components/infra-map/nodes/BaseNode';
-import type { Node } from '@xyflow/react';
+import { useReactFlow, type Node } from '@xyflow/react';
 import { toPng } from 'html-to-image';
 import { NODE_COLORS, type InfraNodeData } from '@/utils/infraGraphTransform';
 import { cn } from '@/lib/utils';
@@ -198,8 +198,9 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
     }, {} as Record<InfraNodeType, number>);
   }, [sourceNodes]);
 
-  const handleExportPNG = async () => {
-    const element = document.querySelector('.react-flow') as HTMLElement;
+  const { getNodesBounds, getNodes } = useReactFlow();
+  const handleExportPNG = async (full = false, ratio = 2) => {
+    const element = document.querySelector(full ? '.infra-canvas .react-flow__viewport' : '.infra-canvas .react-flow') as HTMLElement;
     if (!element) {
       toast.error('Elemento do mapa não encontrado para exportação');
       return;
@@ -209,11 +210,17 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
       setIsExporting(true);
       toast.loading('Gerando imagem em alta resolução...', { id: 'export-map' });
 
+      const bounds = getNodesBounds(getNodes());
+      const width = full ? Math.ceil(bounds.width + 128) : element.offsetWidth;
+      const height = full ? Math.ceil(bounds.height + 128) : element.offsetHeight;
       const dataUrl = await toPng(element, {
-        backgroundColor: '#0a0b0e',
-        pixelRatio: 2,
-        width: element.offsetWidth,
-        height: element.offsetHeight,
+        backgroundColor: '#0b1018',
+        width, height,
+        pixelRatio: Math.min(ratio, 16000 / Math.max(width, height), Math.sqrt(48000000 / (width * height))),
+        ...(full && { style: {
+          transformOrigin: '0 0',
+          transform: 'translate(' + (64 - bounds.x) + 'px,' + (64 - bounds.y) + 'px)',
+        } }),
       });
 
       const link = document.createElement('a');
@@ -249,9 +256,9 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
   };
 
   return (
-    <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#0c0e14]/95 backdrop-blur-md border-b border-white/[0.08] text-foreground z-20 w-full select-none">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 max-h-[28vh] overflow-y-auto bg-[#0c0e14]/95 backdrop-blur-md border-b border-white/[0.08] text-foreground z-20 w-full select-none">
       {/* Left: Structured Command Clusters */}
-      <div className="flex items-center gap-1.5 min-w-0 overflow-x-auto no-scrollbar py-0.5">
+      <div className="flex items-center gap-2 min-w-0 flex-wrap py-0.5">
         {/* Search Combobox */}
         {/* Search Combobox (Portalled via DropdownMenu) */}
         <DropdownMenu open={searchOpen} onOpenChange={setSearchOpen}>
@@ -260,7 +267,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
               type="button"
               variant="outline"
               size="sm"
-              className="h-8 text-xs gap-1.5 px-2.5 border-border/80 bg-background/60 hover:bg-accent cursor-pointer shrink-0"
+              className="h-9 text-[13px] gap-2 px-2.5 border-border/80 bg-background/60 hover:bg-accent cursor-pointer shrink-0"
               aria-label="Buscar recurso no mapa (Ctrl+K)"
             >
               <Search className="h-3.5 w-3.5 text-muted-foreground" />
@@ -328,7 +335,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
               type="button"
               variant="outline"
               size="sm"
-              className="h-8 text-xs gap-1.5 px-2.5 border-border/80 bg-background/60 hover:bg-accent cursor-pointer shrink-0"
+              className="h-9 text-[13px] gap-2 px-2.5 border-border/80 bg-background/60 hover:bg-accent cursor-pointer shrink-0"
               aria-label="Modo de agrupamento do grafo"
             >
               <Layers className="h-3.5 w-3.5 text-primary" />
@@ -385,7 +392,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
               variant="outline"
               size="sm"
               className={cn(
-                'h-8 text-xs gap-1.5 px-2.5 border-border/80 bg-background/60 hover:bg-accent cursor-pointer shrink-0',
+                'h-9 text-[13px] gap-2 px-2.5 border-border/80 bg-background/60 hover:bg-accent cursor-pointer shrink-0',
                 visibleNodeTypes.size < ALL_NODE_TYPES.length && 'border-primary/60 text-primary bg-primary/10 shadow-[0_0_12px_rgba(255,77,0,0.15)]'
               )}
               aria-label="Filtrar módulos visíveis no mapa"
@@ -506,7 +513,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
               }
               aria-label={hideUnused ? 'Exibir nós ociosos' : 'Ocultar nós ociosos'}
               className={cn(
-                'h-8 text-xs gap-1.5 px-2.5 cursor-pointer transition-all shrink-0',
+                'h-9 text-[13px] gap-2 px-2.5 cursor-pointer transition-all shrink-0',
                 hideUnused
                   ? 'border-border/80 bg-background/60 hover:bg-accent text-zinc-300'
                   : 'border-cyan-500/50 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 shadow-[0_0_12px_rgba(6,182,212,0.2)]'
@@ -543,7 +550,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
               onClick={onToggleOnlyAlerts}
               aria-label="Filtrar apenas nós com alertas de saúde"
               className={cn(
-                'h-8 text-xs gap-1.5 px-2.5 cursor-pointer transition-all shrink-0',
+                'h-9 text-[13px] gap-2 px-2.5 cursor-pointer transition-all shrink-0',
                 filterOnlyAlerts
                   ? 'bg-rose-500/20 text-rose-300 border-rose-500 hover:bg-rose-500/30 shadow-[0_0_12px_rgba(244,63,94,0.2)]'
                   : 'border-border/80 bg-background/60 hover:bg-accent text-muted-foreground'
@@ -563,7 +570,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
               onClick={onShowHiddenNodes}
               title={`Restaurar ${hiddenNodeCount} nó(s) ocultados manualmente`}
               aria-label="Restaurar nós ocultos"
-              className="h-8 text-xs gap-1.5 px-2.5 cursor-pointer border-amber-500/40 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-all shadow-[0_0_12px_rgba(245,158,11,0.2)] shrink-0"
+              className="h-9 text-[13px] gap-2 px-2.5 cursor-pointer border-amber-500/40 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition-all shadow-[0_0_12px_rgba(245,158,11,0.2)] shrink-0"
             >
               <Eye className="h-3.5 w-3.5" />
               <span>+{hiddenNodeCount}<span className="hidden sm:inline"> oculto{hiddenNodeCount !== 1 ? 's' : ''}</span></span>
@@ -586,7 +593,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
               title={showDiagnostic ? 'Ocultar diagnóstico de infraestrutura' : 'Exibir diagnóstico de infraestrutura'}
               aria-label="Alternar diagnóstico de infraestrutura"
               className={cn(
-                'h-8 text-xs gap-1.5 px-2.5 cursor-pointer transition-all shrink-0',
+                'h-9 text-[13px] gap-2 px-2.5 cursor-pointer transition-all shrink-0',
                 showDiagnostic
                   ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 shadow-[0_0_12px_rgba(16,185,129,0.2)] font-medium'
                   : 'border-border/80 bg-background/60 hover:bg-accent text-muted-foreground'
@@ -605,7 +612,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-8 text-xs gap-1.5 px-2.5 border-border/80 bg-background/60 hover:bg-accent cursor-pointer shrink-0"
+                  className="h-9 text-[13px] gap-2 px-2.5 border-border/80 bg-background/60 hover:bg-accent cursor-pointer shrink-0"
                   aria-label="Tamanho dos nós"
                 >
                   <ZoomIn className="h-3.5 w-3.5 text-muted-foreground" />
@@ -632,7 +639,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
       </div>
 
       {/* Right: Map Utility Actions */}
-      <div className="flex items-center gap-1.5 shrink-0 pl-1">
+      <div className="flex items-center gap-2 flex-wrap ml-auto">
         {/* Reset Focus Button */}
         {hasActiveFocus && onResetFocus && (
           <Button
@@ -657,7 +664,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
                 variant="outline"
                 size="sm"
                 className={cn(
-                  'h-8 text-xs gap-1.5 px-2.5 border-emerald-500/50 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 cursor-pointer shadow-[0_0_12px_rgba(16,185,129,0.2)] transition-all font-medium shrink-0',
+                  'h-9 text-[13px] gap-2 px-2.5 border-emerald-500/50 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 cursor-pointer shadow-[0_0_12px_rgba(16,185,129,0.2)] transition-all font-medium shrink-0',
                   viewsPopoverOpen && 'ring-1 ring-emerald-400 bg-emerald-500/20'
                 )}
                 title="Salvar, selecionar e carregar visualizações do mapa"
@@ -837,7 +844,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
             variant="outline"
             size="sm"
             onClick={onFitView}
-            className="h-8 text-xs gap-1.5 px-2.5 border-border/80 bg-background/60 hover:bg-accent cursor-pointer"
+            className="h-9 text-[13px] gap-2 px-2.5 border-border/80 bg-background/60 hover:bg-accent cursor-pointer"
             title="Ajustar visualização para enquadrar todos os nós"
             aria-label="Ajustar zoom para enquadrar todos os nós"
           >
@@ -853,7 +860,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
             variant="outline"
             size="sm"
             onClick={onResetLayout}
-            className="h-8 text-xs gap-1.5 px-2.5 border-cyan-500/40 bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 cursor-pointer shadow-[0_0_12px_rgba(6,182,212,0.2)] animate-in fade-in"
+            className="h-9 text-[13px] gap-2 px-2.5 border-cyan-500/40 bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 cursor-pointer shadow-[0_0_12px_rgba(6,182,212,0.2)] animate-in fade-in"
             title="Redefinir posições de todos os nós para a organização automática"
             aria-label="Resetar layout do mapa"
           >
@@ -867,9 +874,9 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
           type="button"
           variant="outline"
           size="sm"
-          onClick={handleExportPNG}
+          onClick={() => handleExportPNG()}
           disabled={isExporting}
-          className="h-8 text-xs gap-1.5 px-2.5 border-border/80 bg-background/60 hover:bg-accent cursor-pointer text-foreground"
+          className="h-9 text-[13px] gap-2 px-2.5 border-border/80 bg-background/60 hover:bg-accent cursor-pointer text-foreground"
           aria-label="Exportar grafo em formato PNG"
         >
           {isExporting ? (
@@ -880,6 +887,23 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
           <span className="hidden sm:inline">Exportar PNG</span>
           <span className="sm:hidden">PNG</span>
         </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="sm" variant="outline" disabled={isExporting} aria-label="Opções de exportação PNG">▾</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {[false, true].map(full => (
+              <React.Fragment key={String(full)}>
+                <DropdownMenuLabel>{full ? 'Mapa completo' : 'Área visível'}</DropdownMenuLabel>
+                {[1, 2, 4].map(scale => (
+                  <DropdownMenuItem key={scale} onSelect={() => handleExportPNG(full, scale)}>
+                    PNG · até {scale}×
+                  </DropdownMenuItem>
+                ))}
+              </React.Fragment>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );
