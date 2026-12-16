@@ -12,9 +12,9 @@ export const NODE_SIZE_CONFIG: Record<
   NodeSize,
   { width: number; height: number; nodesep: number; ranksep: number }
 > = {
-  small:  { width: 170, height: 72,  nodesep: 39, ranksep: 95 },
-  medium: { width: 260, height: 116,  nodesep: 42, ranksep: 120 },
-  large:  { width: 280, height: 108, nodesep: 52, ranksep: 145 },
+  small:  { width: 170, height: 132,  nodesep: 39, ranksep: 95 },
+  medium: { width: 260, height: 140,  nodesep: 42, ranksep: 120 },
+  large:  { width: 280, height: 144, nodesep: 52, ranksep: 145 },
 };
 
 function runDagreLayout(
@@ -305,30 +305,43 @@ function runPlatformClusteredLayout(
   return { nodes: finalNodes, edges };
 }
 
-// Pack independent networks into columns without changing their internal routing.
+// Share lanes between sparse resource types. Prefer the row of connected parents.
 function packNetworks(nodes: LayoutedNodes, edges: LayoutedEdges, size: NodeSize) {
-  const graph = new dagre.graphlib.Graph({ directed: false });
-  for (const n of nodes) graph.setNode(n.id, {});
-  for (const e of edges) {
-    if (graph.hasNode(e.source) && graph.hasNode(e.target)) graph.setEdge(e.source, e.target);
-  }
-
-  
   const { width, height } = NODE_SIZE_CONFIG[size];
-  // Keep the complete network visible in bounded semantic columns.
-  const order = ['titular','proxy_provider','proxy','device','business_center','platform_account','browser_profile','ad_account','campaign'];
-  const positionsById = new Map<string, {x:number;y:number}>();
-  let columnX = 40;
-  for (const type of [...order, ...new Set(nodes.map(n=>n.type || '').filter(t=>!order.includes(t)))]) {
-    const members = nodes.filter(n=>n.type===type).sort((a,b)=>a.id.localeCompare(b.id));
-    if (!members.length) continue;
-    const rows = Math.min(7, members.length);
-    members.forEach((n,i)=>positionsById.set(n.id,{
-      x:columnX + Math.floor(i/rows)*(width+48), y:40+(i%rows)*(height+48)
-    }));
-    columnX += Math.ceil(members.length/rows)*(width+48)+100;
+  const lanes = [
+    ['proxy_provider', 'titular'], ['proxy', 'device'], ['business_center'],
+    ['platform_account'], ['browser_profile', 'ad_account'], ['campaign'],
+  ];
+  const known = new Set(lanes.flat());
+  const columns = [...lanes.map(types => nodes.filter(n => types.includes(n.type ?? ''))),
+    nodes.filter(n => !known.has(n.type ?? ''))].filter(list => list.length);
+  const step = Math.max(height + 28, 164);
+  const rows = Math.max(0, ...columns.map(list => list.length));
+  const yById = new Map<string, number>();
+  const parents = new Map<string, string[]>();
+  for (const edge of edges) {
+    const ids = parents.get(edge.target) ?? [];
+    ids.push(edge.source);
+    parents.set(edge.target, ids);
   }
-  return {nodes:nodes.map(n=>({...n,position:positionsById.get(n.id)!})),edges};
+  const result = columns.flatMap((column, index) => {
+    const center = (rows - 1) * step / 2;
+    const preferred = (node: LayoutedNodes[number]) => {
+      const ys = (parents.get(node.id) ?? []).flatMap(id => yById.has(id) ? [yById.get(id)!] : []);
+      return ys.length ? ys.reduce((a,b) => a+b, 0) / ys.length : center;
+    };
+    const sorted = column.map(node => ({node, y: preferred(node)}))
+      .sort((a,b) => a.y - b.y || a.node.data.label.localeCompare(b.node.data.label));
+    const slack = (rows - sorted.length) * step;
+    const offset = Math.max(0, Math.min(slack,
+      sorted.reduce((sum,item) => sum + item.y, 0) / sorted.length - (sorted.length - 1) * step / 2));
+    return sorted.map(({node}, row) => {
+      const y = offset + row * step;
+      yById.set(node.id, y);
+      return {...node, position: {x: index * (width + 104), y}};
+    });
+  });
+  return {nodes: result, edges};
 }
 
 export function useInfraMapLayout(
@@ -346,9 +359,7 @@ export function useInfraMapLayout(
     } else if (groupingMode === 'platform') {
       dagreResult = runPlatformClusteredLayout(nodes, edges, nodeSize);
     } else {
-      dagreResult = customPositions && Object.keys(customPositions).length
-        ? runDagreLayout(nodes, edges, 'LR', nodeSize)
-        : packNetworks(nodes, edges, nodeSize);
+      dagreResult = packNetworks(nodes, edges, nodeSize);
     }
 
     if (!customPositions || Object.keys(customPositions).length === 0) {

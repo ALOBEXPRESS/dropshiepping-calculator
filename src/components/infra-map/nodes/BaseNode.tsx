@@ -52,6 +52,7 @@ export const BaseNode = React.memo(function BaseNode({
 
   return (
     <div
+      title={data.label + ' · Shift + clique para destacar a cadeia completa'}
       className={cn(
         'infra-card relative rounded-xl border transition-colors duration-150 select-none cursor-pointer',
         'bg-[#141b26] border-[#334155] shadow-md hover:bg-[#1b2635]',
@@ -74,6 +75,14 @@ export const BaseNode = React.memo(function BaseNode({
 
       {/* Content */}
       <div className={SIZE_PADDING[nodeSize]}>{children}</div>
+
+      {data.connections?.length ? (
+        <div className="infra-relations">
+          {data.connections.map(({label, tone, details}) => (
+            <span key={label} data-tone={tone} title={label + ' · ' + details}>{label}</span>
+          ))}
+        </div>
+      ) : null}
 
       {/* Alert badge */}
       {hasAlert && (

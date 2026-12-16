@@ -21,7 +21,8 @@ interface AdjacencyEdge {
  */
 function computeFocusedIds(
   nodeId: string,
-  edges: InfraGraphEdge[]
+  edges: InfraGraphEdge[],
+  depth = MAX_DEPTH
 ): { highlightedNodeIds: Set<string>; highlightedEdgeIds: Set<string> } {
   const highlightedNodeIds = new Set<string>([nodeId]);
   const highlightedEdgeIds = new Set<string>();
@@ -50,7 +51,7 @@ function computeFocusedIds(
     if (!current) break;
 
     const { id, distance } = current;
-    if (distance >= MAX_DEPTH) continue;
+    if (distance >= depth) continue;
 
     const neighbors = adj.get(id);
     if (!neighbors) continue;
@@ -74,7 +75,7 @@ export interface UseInfraMapFocusReturn {
   highlightedEdgeIds: Set<string> | null;
   setFocusedNodeId: (id: string | null) => void;
   clearFocus: () => void;
-  focusNodes: (ids: string[]) => void;
+  focusNodes: (ids: string[], depth?: number) => void;
 }
 
 export function useInfraMapFocus(edges: InfraGraphEdge[]): UseInfraMapFocusReturn {
@@ -102,7 +103,7 @@ export function useInfraMapFocus(edges: InfraGraphEdge[]): UseInfraMapFocusRetur
 
   /** Focus multiple nodes at once — union of all their chains. */
   const focusNodes = useCallback(
-    (ids: string[]) => {
+    (ids: string[], depth = MAX_DEPTH) => {
       if (ids.length === 0) {
         clearFocus();
         return;
@@ -110,7 +111,7 @@ export function useInfraMapFocus(edges: InfraGraphEdge[]): UseInfraMapFocusRetur
       const allNodeIds = new Set<string>();
       const allEdgeIds = new Set<string>();
       for (const id of ids) {
-        const { highlightedNodeIds, highlightedEdgeIds } = computeFocusedIds(id, edges);
+        const { highlightedNodeIds, highlightedEdgeIds } = computeFocusedIds(id, edges, depth);
         highlightedNodeIds.forEach((n) => allNodeIds.add(n));
         highlightedEdgeIds.forEach((e) => allEdgeIds.add(e));
       }

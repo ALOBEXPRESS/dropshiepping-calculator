@@ -12,3 +12,29 @@
 @media (prefers-reduced-motion: reduce) {
   .infra-canvas * { transition: none !important; animation: none !important; }
 }
+
+.infra-relations {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  background: #080e1870;
+  border-top: 1px solid #ffffff12;
+  border-radius: 0 0 11px 11px;
+  font: 600 11px/16px system-ui, sans-serif;
+  color: #8ccaff;
+}
+.infra-relations span { padding: 1px 4px; }
+.infra-relations [data-tone="warning"] { color: #ff9fae; }
+.infra-relations [data-tone="runs_on"] { color: #5eead4; }
+.infra-relations [data-tone="bc_owner_account"] { color: #fcd779; }
+.infra-canvas .infra-card { font-family: system-ui, sans-serif; }
+.infra-canvas .infra-card:hover { box-shadow: 0 4px 24px #03071285; }
+
+.infra-workspace { font-family: Inter, system-ui, sans-serif; }
+.infra-workspace[data-expanded="true"] { position: fixed; inset: 0; z-index: 40; }
+.infra-tools { background: #0e141e; }
+.infra-tools button { font-family: inherit; }
+.infra-workspace button:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+.infra-canvas .react-flow__minimap:hover { opacity: 1; }
+.infra-canvas .react-flow__minimap { opacity: .85; transition: opacity .15s; }

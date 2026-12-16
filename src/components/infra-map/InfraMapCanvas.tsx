@@ -70,8 +70,9 @@ export const InfraMapCanvas: React.FC<InfraMapCanvasProps> = ({
   savedViewport,
   onViewportChange,
 }) => {
-  const { fitView, setViewport } = useReactFlow();
-  const miniWidth = useStore(state => Math.max(96, Math.min(220, Math.round(state.width * 0.32))));
+  const { fitView, setViewport, setCenter, getNode } = useReactFlow();
+  const zoom = useStore(state => Math.round(state.transform[2] * 100));
+  const miniWidth = useStore(state => Math.max(96, Math.min(206, Math.round(state.width * 0.19))));
   const [nodes, setNodes] = React.useState<Node[]>(inputNodes);
   const lastAppliedVpRef = React.useRef<string | null>(null);
   const fitViewDoneRef = React.useRef(false);
@@ -165,6 +166,22 @@ export const InfraMapCanvas: React.FC<InfraMapCanvasProps> = ({
           color="rgba(255, 255, 255, 0.08)"
           className="bg-[#0b1018]"
         />
+
+        <div className="absolute top-3 right-3 z-10 flex items-center rounded-xl border border-slate-700 bg-slate-950/95 p-1 text-xs text-slate-200 shadow-md nodrag nopan">
+          <span className="px-2 tabular-nums" aria-live="off">{zoom}%</span>
+          <button type="button" className="rounded-lg bg-teal-400/10 px-3 py-2 font-semibold text-teal-200 hover:bg-teal-400/20"
+            title="Centralizar em um recurso para ler os detalhes"
+            onClick={() => {
+              const target = nodes.find(n => n.selected) ?? nodes.find(n => n.data.isHighlighted)
+                ?? nodes.find(n => n.type === 'platform_account' && n.data.isCritical)
+                ?? nodes.find(n => n.type === 'platform_account') ?? nodes[0];
+              if (!target) return;
+              const n = getNode(target.id) ?? target;
+              setCenter(n.position.x + (n.measured?.width ?? 260) / 2,
+                n.position.y + (n.measured?.height ?? 120) / 2,
+                { zoom: 1, duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420 });
+            }}>Leitura</button>
+        </div>
 
         {/* Floating Zoom & Pan Controls */}
         <Controls

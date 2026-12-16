@@ -55,6 +55,7 @@ export interface InfraNodeData extends Record<string, unknown> {
   isHighlighted?: boolean;
   isDimmed?: boolean;
   hasAlert?: boolean;
+  connections?: { label: string; tone: string; details: string }[];
   isCritical?: boolean;
   alertTypes?: string[];
   nodeSize?: 'small' | 'medium' | 'large';

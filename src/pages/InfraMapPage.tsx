@@ -728,11 +728,26 @@ const InfraMapContent: React.FC = () => {
   // 8. Apply focus state to layouted nodes/edges + inject nodeSize, customColor & customEdgeStyles
   const { nodes: focusedNodes, edges: focusedEdges } = useMemo(() => {
     const res = applyFocusState(layoutedNodes, layoutedEdges, highlightedNodeIds, highlightedEdgeIds);
+    const names = new Map(res.nodes.map(n => [n.id, n.data.label]));
+    const badges = new Map<string, NonNullable<InfraNodeData['connections']>>();
+    for (const edge of res.edges) {
+      if (!edge.label) continue;
+      const device = edge.data?.relation === 'runs_on';
+      const id = device ? edge.source : edge.target;
+      const other = names.get(device ? edge.target : edge.source) ?? '';
+      const list = badges.get(id) ?? [];
+      const label = String(edge.label);
+      const existing = list.find(item => item.label === label);
+      if (existing) existing.details += ', ' + other;
+      else list.push({label, details: other, tone: edge.data?.isWarning ? 'warning' : String(edge.data?.relation)});
+      badges.set(id, list);
+    }
     const enrichedNodes = res.nodes.map((node) => ({
       ...node,
       data: {
         ...node.data,
         nodeSize,
+        connections: badges.get(node.id),
         customColor: customColors[node.id] || null,
       },
     }));
@@ -814,7 +829,8 @@ const InfraMapContent: React.FC = () => {
   }, [handleEdgeClick]);
 
   const handleNodeClick = useCallback((_event: React.MouseEvent, node: Node) => {
-    focusNodes([node.id]);
+    setSelectedAlertType(null);
+    focusNodes([node.id], _event.shiftKey ? undefined : 1);
     setSelectedNode(node);
     setSheetOpen(true);
   }, [focusNodes]);
@@ -831,7 +847,7 @@ const InfraMapContent: React.FC = () => {
       if (isNodeUnused(nodeId) && hideUnused) {
         setHideUnused(false);
       }
-      focusNodes([nodeId]);
+      focusNodes([nodeId], 1);
       setTimeout(() => {
         fitView({ duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440,
           nodes: [{ id: nodeId }],
@@ -843,6 +859,7 @@ const InfraMapContent: React.FC = () => {
     [focusNodes, fitView, isNodeUnused, hideUnused]
   );
 
+  const [expanded, setExpanded] = useState(false);
   const handleFitView = useCallback(() => {
     fitView({ duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440, padding: 0.11 });
   }, [fitView]);
@@ -870,7 +887,7 @@ const InfraMapContent: React.FC = () => {
       const ids = matchingAlerts.flatMap((a) => a.nodeIds);
       if (ids.length > 0) {
         const uniqueIds = [...new Set(ids)];
-        focusNodes(uniqueIds);
+        focusNodes(uniqueIds, 1);
         setTimeout(() => {
           fitView({ duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440,
             nodes: uniqueIds.map((id) => ({ id })),
@@ -946,7 +963,7 @@ const InfraMapContent: React.FC = () => {
   }
 
   return (
-    <div className="flex flex-col h-full w-full overflow-hidden bg-background">
+    <div className="infra-workspace flex flex-col h-full w-full overflow-hidden bg-background" data-expanded={expanded}>
       {/* 1. Health Diagnostics Bar */}
       {showDiagnostic && (
         <HealthKpis
@@ -966,9 +983,14 @@ const InfraMapContent: React.FC = () => {
         visibleNodeTypes={visibleNodeTypes}
         onVisibleNodeTypesChange={setVisibleNodeTypes}
         onNodeFocus={handleNodeFocus}
+        expanded={expanded}
+        onExpand={() => {
+          setExpanded(value => !value);
+          requestAnimationFrame(() => requestAnimationFrame(handleFitView));
+        }}
         onFitView={handleFitView}
         onResetFocus={handleResetFocus}
-        hasActiveFocus={Boolean(focusedNodeId || selectedAlertType || filterOnlyAlerts || !hideUnused)}
+        hasActiveFocus={Boolean(highlightedNodeIds || focusedNodeId || selectedAlertType || filterOnlyAlerts || !hideUnused)}
         filterOnlyAlerts={filterOnlyAlerts}
         onToggleOnlyAlerts={() => setFilterOnlyAlerts(!filterOnlyAlerts)}
         hideUnused={hideUnused}

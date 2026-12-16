@@ -158,13 +158,13 @@ export const HealthKpis: React.FC<HealthKpisProps> = ({
   }, [alerts]);
 
   return (
-    <div className="bg-[#0b0c10]/95 backdrop-blur-md border-b border-white/[0.08] transition-all select-none">
+    <div className="bg-[#101722] backdrop-blur-md border-b border-white/[0.08] transition-all select-none">
       {/* Status Bar Header */}
       <div className="flex items-center justify-between px-4 py-1.5 border-b border-white/[0.04] gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-3 min-w-0 flex-wrap">
           <div className="flex items-center gap-2">
-            <Activity className="w-3.5 h-3.5 text-primary animate-pulse" />
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 font-mono">
+            <Activity className="w-3.5 h-3.5 text-primary" />
+            <span className="text-sm font-semibold tracking-tight text-slate-100">
               Diagnóstico de Infraestrutura
             </span>
           </div>
@@ -184,7 +184,7 @@ export const HealthKpis: React.FC<HealthKpisProps> = ({
                 className={cn(
                   'gap-1.5 py-0.5 px-2.5 font-medium text-xs',
                   totalErrors > 0
-                    ? 'bg-rose-500/10 text-rose-300 border-rose-500/40 animate-pulse'
+                    ? 'bg-rose-500/10 text-rose-300 border-rose-500/40'
                     : 'bg-amber-500/10 text-amber-300 border-amber-500/40'
                 )}
               >
@@ -271,7 +271,7 @@ export const HealthKpis: React.FC<HealthKpisProps> = ({
                 </span>
                 <span
                   className={cn(
-                    'text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold tabular-nums',
+                    'text-[11px] px-2 py-0.5 rounded-full font-bold tabular-nums',
                     isError
                       ? 'bg-rose-500/30 text-rose-200'
                       : 'bg-amber-500/30 text-amber-200'

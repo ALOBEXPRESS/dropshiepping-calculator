@@ -4,6 +4,8 @@ import {
   Download,
   Layers,
   Maximize2,
+  Maximize,
+  Minimize,
   RefreshCw,
   AlertTriangle,
   Check,
@@ -56,6 +58,8 @@ interface InfraMapToolbarProps {
   visibleNodeTypes: Set<InfraNodeType>;
   onVisibleNodeTypesChange: (types: Set<InfraNodeType>) => void;
   onNodeFocus: (nodeId: string) => void;
+  expanded?: boolean;
+  onExpand?: () => void;
   onFitView?: () => void;
   onResetFocus?: () => void;
   hasActiveFocus?: boolean;
@@ -130,6 +134,8 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
   visibleNodeTypes,
   onVisibleNodeTypesChange,
   onNodeFocus,
+  expanded,
+  onExpand,
   onFitView,
   onResetFocus,
   hasActiveFocus,
@@ -156,6 +162,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
 }) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [modulesOpen, setModulesOpen] = useState(false);
+  const [transparent, setTransparent] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [viewsPopoverOpen, setViewsPopoverOpen] = useState(false);
   const [newViewName, setNewViewName] = useState('');
@@ -214,7 +221,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
       const width = full ? Math.ceil(bounds.width + 128) : element.offsetWidth;
       const height = full ? Math.ceil(bounds.height + 128) : element.offsetHeight;
       const dataUrl = await toPng(element, {
-        backgroundColor: '#0b1018',
+        backgroundColor: full && transparent ? 'transparent' : '#0b1018',
         width, height,
         pixelRatio: Math.min(ratio, 16000 / Math.max(width, height), Math.sqrt(48000000 / (width * height))),
         ...(full && { style: {
@@ -256,7 +263,7 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#0c0e14]/95 backdrop-blur-md border-b border-white/[0.08] text-foreground z-20 w-full select-none overflow-visible">
+    <div className="infra-tools flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#0c0e14]/95 backdrop-blur-md border-b border-white/[0.08] text-foreground z-20 w-full select-none overflow-visible">
       {/* Left: Structured Command Clusters */}
       <div className="flex items-center gap-2 min-w-0 flex-wrap py-0.5">
         {/* Search Combobox */}
@@ -838,6 +845,14 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
         )}
 
         {/* Fit View Button */}
+        {onExpand && (
+          <Button type="button" size="sm" variant="outline" className="h-9 px-2.5"
+            onClick={onExpand} aria-pressed={expanded}
+            title={expanded ? 'Voltar à janela' : 'Expandir mapa'}
+            aria-label={expanded ? 'Voltar à janela' : 'Expandir mapa'}>
+            {expanded ? <Minimize size={16} /> : <Maximize size={16} />}
+          </Button>
+        )}
         {onFitView && (
           <Button
             type="button"
@@ -892,6 +907,10 @@ export const InfraMapToolbar: React.FC<InfraMapToolbarProps> = ({
             <Button size="sm" variant="outline" disabled={isExporting} aria-label="Opções de exportação PNG">▾</Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={event => { event.preventDefault(); setTransparent(value => !value); }}>
+              {transparent ? '☑' : '☐'} Fundo transparente no mapa completo
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
             {[false, true].map(full => (
               <React.Fragment key={String(full)}>
                 <DropdownMenuLabel>{full ? 'Mapa completo' : 'Área visível'}</DropdownMenuLabel>
