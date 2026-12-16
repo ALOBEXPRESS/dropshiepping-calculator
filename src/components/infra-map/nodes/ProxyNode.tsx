@@ -1,5 +1,6 @@
 import React from 'react';
 import type { NodeProps } from '@xyflow/react';
+import { isProxyExpired } from '@/types/proxies';
 import { Shield } from 'lucide-react';
 import { BaseNode, MonoLabel, StatusBadge, CountryTag } from './BaseNode';
 import type { InfraNodeData } from '@/utils/infraGraphTransform';
@@ -14,6 +15,7 @@ const PROXY_TYPE_LABELS: Record<string, string> = {
 
 export const ProxyNode = React.memo(function ProxyNode({ data }: NodeProps) {
   const nodeData = (data as unknown) as InfraNodeData;
+  const expired = isProxyExpired(nodeData.status, nodeData.meta?.expires_at as string | undefined);
   const proxyType = nodeData.meta?.proxy_type as string | undefined;
   const typeLabel = proxyType ? (PROXY_TYPE_LABELS[proxyType] ?? proxyType) : null;
 
@@ -31,7 +33,11 @@ export const ProxyNode = React.memo(function ProxyNode({ data }: NodeProps) {
         </div>
       </div>
       <div className="flex items-center gap-2 flex-wrap">
-        {nodeData.status && <StatusBadge status={nodeData.status} />}
+        {expired ? (
+          <span className="rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300">
+            EXPIRADO
+          </span>
+        ) : nodeData.status && <StatusBadge status={nodeData.status} />}
         {nodeData.country && <CountryTag country={nodeData.country} />}
         {typeLabel && (
           <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#FF4D00]/10 text-[#FF4D00] border border-[#FF4D00]/20">

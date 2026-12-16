@@ -19,6 +19,7 @@ import {
   PROXY_TYPE_LABELS,
   PROXY_STATUS_LABELS,
   PROXY_STATUS_COLORS,
+  isProxyExpired,
 } from '@/types/proxies';
 
 export interface ProxyCardProps {
@@ -40,7 +41,8 @@ export const ProxyCard: React.FC<ProxyCardProps> = memo(({
   onDelete,
   onUnlink,
 }) => {
-  const statusColor = PROXY_STATUS_COLORS[proxy.status];
+  const status = isProxyExpired(proxy.status, proxy.expires_at) ? 'expired' : proxy.status;
+  const statusColor = PROXY_STATUS_COLORS[status];
   const displayProvider = providerName || proxy.provider;
 
   return (
@@ -78,7 +80,7 @@ export const ProxyCard: React.FC<ProxyCardProps> = memo(({
           <span
             className={`inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full border ${statusColor}`}
           >
-            {PROXY_STATUS_LABELS[proxy.status]}
+            {status === 'expired' ? 'EXPIRADO' : PROXY_STATUS_LABELS[status]}
           </span>
           <button
             type="button"
@@ -125,7 +127,7 @@ export const ProxyCard: React.FC<ProxyCardProps> = memo(({
           <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <Clock className="w-3 h-3 flex-shrink-0" />
             <span>
-              {new Intl.DateTimeFormat('pt-BR').format(new Date(proxy.expires_at))}
+              {new Intl.DateTimeFormat('pt-BR').format(new Date(proxy.expires_at.slice(0, 10) + 'T12:00:00'))}
             </span>
           </div>
         )}

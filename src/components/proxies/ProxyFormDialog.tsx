@@ -32,6 +32,7 @@ import type { Proxy, ProxyFormData } from '@/types/proxies';
 import type { ProxyProviderFormData } from '@/types/proxyProviders';
 import {
   proxySchema,
+  isProxyExpired,
   PROXY_PROTOCOL_LABELS,
   PROXY_TYPE_LABELS,
   IP_VERSION_LABELS,
@@ -107,7 +108,7 @@ const InnerProxyForm: React.FC<InnerProxyFormProps> = ({
           ip_version: proxy.ip_version || 'ipv4',
           provider_id: proxy.provider_id ?? '',
           provider: proxy.provider ?? '',
-          status: proxy.status,
+          status: proxy.status === 'active' && isProxyExpired(proxy.status, proxy.expires_at) ? 'expired' : proxy.status,
           expires_at: proxy.expires_at ? proxy.expires_at.slice(0, 10) : '',
           notes: proxy.notes ?? '',
         }

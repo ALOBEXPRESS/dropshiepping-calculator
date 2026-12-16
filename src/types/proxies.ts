@@ -28,6 +28,10 @@ export type ProxyType = ProxyTypeValue;
 export type IpVersion = IpVersionValue;
 export type ProxyStatus = 'active' | 'expired' | 'banned' | 'inactive';
 
+export function isProxyExpired(status?: string | null, expiresAt?: string | null, now = Date.now()): boolean {
+  return status === 'expired' || (status === 'active' && Boolean(expiresAt && Date.parse(expiresAt) < now));
+}
+
 // ── Interfaz principal (espelho do banco) ────────────────────────────────────
 
 export interface Proxy {
