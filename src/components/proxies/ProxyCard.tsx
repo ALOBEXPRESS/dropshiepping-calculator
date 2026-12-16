@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import ReactCountryFlag from 'react-country-flag';
+import { normalizeCountryCode } from './proxiesUtils';
 import {
   Pencil,
   Trash2,
@@ -69,7 +70,7 @@ export const ProxyCard: React.FC<ProxyCardProps> = memo(({
               {proxy.country && (
                 <span className="inline-flex items-center gap-1">
                   ·
-                  <ReactCountryFlag countryCode={proxy.country} svg style={{ width: '1em', height: '1em' }} />
+                  <ReactCountryFlag countryCode={normalizeCountryCode(proxy.country)} svg style={{ width: '1em', height: '1em' }} />
                   {proxy.country}
                 </span>
               )}

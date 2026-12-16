@@ -3,6 +3,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Shield, Plus, Loader2, Eye, EyeOff, Link2, Building2 } from 'lucide-react';
 import ReactCountryFlag from 'react-country-flag';
+import { normalizeCountryCode } from './proxiesUtils';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
 import {
@@ -518,7 +519,7 @@ const InnerProxyForm: React.FC<InnerProxyFormProps> = ({
                   <SelectItem key={acc.id} value={acc.id}>
                     <span className="flex items-center gap-2">
                       {acc.country && (
-                        <ReactCountryFlag countryCode={acc.country} svg style={{ width: '1em', height: '1em' }} />
+                        <ReactCountryFlag countryCode={normalizeCountryCode(acc.country)} svg style={{ width: '1em', height: '1em' }} />
                       )}
                       <span>{acc.name}</span>
                       <span className="text-[10px] text-muted-foreground">({acc.platform})</span>

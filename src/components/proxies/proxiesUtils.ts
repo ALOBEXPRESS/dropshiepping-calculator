@@ -8,9 +8,14 @@ let regionNamesFormatter: Intl.DisplayNames | null = null;
  * Converte um código ISO-2 de país em nome legível em português.
  * Utiliza o mapa curado de PLATFORM_COUNTRIES e Intl.DisplayNames como fallback.
  */
+export function normalizeCountryCode(code: string | null | undefined): string {
+  const normalized = code?.trim().toUpperCase() || '';
+  return normalized === 'UK' ? 'GB' : normalized;
+}
+
 export function getCountryName(code: string | null | undefined): string {
   if (!code) return 'Sem país definido';
-  const upper = code.trim().toUpperCase();
+  const upper = normalizeCountryCode(code);
   const found = PLATFORM_COUNTRIES.find((c) => c.code === upper);
   if (found) return found.name;
   try {
@@ -77,7 +82,7 @@ export function groupProxiesByCountry(proxies: Proxy[]): CountryGroup[] {
   const groupsMap = new Map<string, CountryGroup>();
 
   for (const proxy of proxies) {
-    const code = proxy.country ? proxy.country.trim().toUpperCase() : 'OTHER';
+    const code = normalizeCountryCode(proxy.country) || 'OTHER';
     const name = proxy.country ? getCountryName(proxy.country) : 'Sem país definido';
 
     if (!groupsMap.has(code)) {
