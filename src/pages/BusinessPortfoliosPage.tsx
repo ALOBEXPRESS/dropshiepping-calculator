@@ -2,12 +2,19 @@ import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { MetaLogo, TikTokLogo, GoogleLogo } from '@/components/ui/PlatformLogos';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useSettings } from '@/contexts/SettingsContext';
 import { supabase } from '@/lib/supabase';
 import type { CompanyStatus } from '@/types/businessCenters';
+
+const platforms = [
+  { id: 'meta', label: 'Portfólios da Meta', linkLabel: 'Business Centers da Meta', Logo: MetaLogo },
+  { id: 'tiktok', label: 'Portfólios do TikTok', linkLabel: 'Business Centers do TikTok', Logo: TikTokLogo },
+  { id: 'google', label: 'Google Ads · MCC', linkLabel: 'Contas de administrador (MCC)', Logo: GoogleLogo },
+] as const;
 
 const fields = [
   ['holder_name', 'Titular'],
@@ -114,7 +121,7 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
         <div>
           <p className="text-xs text-muted-foreground">Painel / Contas</p>
           <h1 className="mt-1 text-2xl font-semibold">Portfólios Empresariais</h1>
-          <p className="text-sm text-muted-foreground">Dados do titular e da empresa vinculados ao Business Center.</p>
+          <p className="text-sm text-muted-foreground">Dados cadastrais e vínculos com Meta, TikTok e Google Ads.</p>
         </div>
         <Button disabled={!data} onClick={() => setEditor({})}>Novo portfólio</Button>
       </header>
@@ -122,61 +129,84 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
       {isPending && <p>Carregando portfólios…</p>}
       {error && <Button variant="outline" onClick={() => refetch()}>Tentar carregar novamente</Button>}
       {listed?.length === 0 && <p className="text-sm text-muted-foreground">Nenhum portfólio encontrado.</p>}
-      {data && !availableCenters.length && (
-        <p className="text-sm text-muted-foreground">Para adicionar um portfólio, use um Business Center sem vínculo. <Link to="/business-centers" className="underline">Gerenciar Business Centers</Link></p>
-      )}
-      <div className="grid gap-4 lg:grid-cols-2">
-        {listed?.map(portfolio => {
-          const centers = data?.centers.filter(item => item.portfolio_id === portfolio.id) ?? [];
-          return (
-            <article key={portfolio.id} className="space-y-4 rounded-2xl border bg-card/70 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold">{portfolio.name}</h2>
-                <span className="rounded-full border px-2 py-0.5 text-xs">{portfolio.company_status}</span>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs text-muted-foreground">Business Centers ({centers.length})</p>
-                {centers.map(center => (
-                  <Link key={center.id} className="block text-sm text-primary hover:underline" to={'/business-centers?highlight=' + center.id}>
-                    {center.name || center.bc_id} · {center.platform.toUpperCase()} · {center.bc_id}
-                  </Link>
-                ))}
-                {!centers.length && <p className="text-sm text-muted-foreground">Nenhum Business Center vinculado.</p>}
-              </div>
-              <dl className="grid gap-3 border-t pt-4 sm:grid-cols-2">
-                {fields.filter(([key]) => !['holder_cpf', 'holder_rg', 'holder_birth_date'].includes(key)).map(([key, label]) => (
-                  <div key={key} className="min-w-0">
-                    <dt className="text-xs text-muted-foreground">{label}</dt>
-                    <dd className="break-words text-sm">{portfolio[key] || '—'}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => setEditor({ portfolio })}>Editar</Button>
-                <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setRemoving(portfolio)}>Excluir</Button>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+
+      {data && [...platforms, { id: 'unlinked', label: 'Sem vínculos', linkLabel: '', Logo: null }].map(group => {
+        const { Logo } = group;
+        const entries = (listed ?? []).flatMap(portfolio => {
+          const linked = data.centers.filter(center => center.portfolio_id === portfolio.id);
+          const centers = linked.filter(center => center.platform === group.id);
+          return centers.length || (group.id === 'unlinked' && !linked.length) ? [{ portfolio, centers }] : [];
+        });
+        if (!entries.length && (centerFilter || group.id === 'unlinked')) return null;
+        return (
+          <section key={group.id} aria-labelledby={'portfolio-group-' + group.id} className="space-y-3">
+            <h2 id={'portfolio-group-' + group.id} className="flex items-center gap-2 text-lg font-semibold">
+              {Logo && <Logo className="h-5 w-5" />}
+              {group.label}
+              <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{entries.length}</span>
+            </h2>
+            {!entries.length && <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">Nenhum portfólio vinculado nesta plataforma.</p>}
+            <div className="grid gap-4 lg:grid-cols-2">
+              {entries.map(({ portfolio, centers }) => {
+                return (
+                  <article key={portfolio.id} className="space-y-4 rounded-2xl border bg-card/70 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-lg font-semibold">{portfolio.name}</h3>
+                      <span className="rounded-full border px-2 py-0.5 text-xs">{portfolio.company_status}</span>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-xs text-muted-foreground">{group.linkLabel || 'Vínculos'} ({centers.length})</p>
+                      {centers.map(center => (
+                        <Link key={center.id} className="block text-sm text-primary hover:underline" to={'/business-centers?highlight=' + center.id}>
+                          {center.name || center.bc_id} · {center.bc_id}
+                        </Link>
+                      ))}
+                      {!centers.length && <p className="text-sm text-muted-foreground">Nenhum Business Center vinculado.</p>}
+                    </div>
+                    <dl className="grid gap-3 border-t pt-4 sm:grid-cols-2">
+                      {fields.filter(([key]) => !['holder_cpf', 'holder_rg', 'holder_birth_date'].includes(key)).map(([key, label]) => (
+                        <div key={key} className="min-w-0">
+                          <dt className="text-xs text-muted-foreground">{label}</dt>
+                          <dd className="break-words text-sm">{portfolio[key] || '—'}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" onClick={() => setEditor({ portfolio })}>Editar</Button>
+                      <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setRemoving(portfolio)}>Excluir</Button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
       <Dialog open={!!editor} onOpenChange={open => { if (!open && !busy) setEditor(null); }}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{current ? 'Editar portfólio' : 'Novo portfólio'}</DialogTitle>
-            <DialogDescription>Selecione os Business Centers do portfólio e preencha os dados cadastrais.</DialogDescription>
+            <DialogDescription>Selecione os Business Centers ou MCCs e preencha os dados cadastrais.</DialogDescription>
           </DialogHeader>
           {editor && <form className="space-y-4" onSubmit={save}>
             <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
               <label className="grid gap-1 text-sm">Nome do portfólio<Input name="name" required maxLength={150} defaultValue={current?.name} /></label>
               <fieldset className="space-y-2 rounded-lg border p-3 sm:col-span-2">
-                <legend className="px-1 text-sm font-medium">Business Centers</legend>
-                {availableCenters.map(center => (
+                <legend className="px-1 text-sm font-medium">Vínculos por plataforma</legend>
+                {platforms.map(platform => {
+                  const options = availableCenters.filter(center => center.platform === platform.id);
+                  if (!options.length) return null;
+                  return <div key={platform.id} className="space-y-1">
+                    <p className="text-xs font-semibold text-muted-foreground">{platform.linkLabel}</p>
+                    {options.map(center => (
                   <label key={center.id} className="flex items-center gap-2 text-sm">
                     <input type="checkbox" name="center_ids" value={center.id}
                       defaultChecked={current ? center.portfolio_id === current.id : center.id === centerFilter} />
-                    {center.name || center.bc_id} · {center.platform.toUpperCase()}
+                    {center.name || center.bc_id} · {center.bc_id}
                   </label>
-                ))}
+                    ))}
+                  </div>;
+                })}
                 {!availableCenters.length && <p className="text-sm text-muted-foreground">Nenhum centro disponível para vincular.</p>}
               </fieldset>
               {fields.map(([key, label]) => (
