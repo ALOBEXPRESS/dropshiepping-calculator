@@ -191,25 +191,31 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
           {editor && <form className="space-y-4" onSubmit={save}>
             <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
               <label className="grid gap-1 text-sm">Nome do portfólio<Input name="name" required maxLength={150} defaultValue={current?.name} /></label>
-              <fieldset className="space-y-2 rounded-lg border p-3 sm:col-span-2">
-                <legend className="px-1 text-sm font-medium">Vínculos por plataforma</legend>
+              <fieldset className="space-y-4 rounded-xl border border-zinc-700/70 bg-zinc-950/40 p-4 sm:col-span-2">
+                <legend className="px-2 text-sm font-semibold">Vínculos por plataforma</legend>
                 {platforms.map(platform => {
                   const options = availableCenters.filter(center => center.platform === platform.id);
                   if (!options.length) return null;
-                  return <div key={platform.id} className="space-y-1">
-                    <p className="text-xs font-semibold text-muted-foreground">{platform.linkLabel}</p>
-                    {options.map(center => (
-                  <label key={center.id} className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" name="center_ids" value={center.id}
-                      defaultChecked={current ? center.portfolio_id === current.id : center.id === centerFilter} />
-                    {center.name || center.bc_id} · {center.bc_id}
-                    {center.portfolio_id && center.portfolio_id !== current?.id && (
-                      <span className="text-xs text-amber-400">
-                        Atualmente em {data?.portfolios.find(item => item.id === center.portfolio_id)?.name ?? 'outro portfólio'} · será transferido ao salvar
-                      </span>
-                    )}
-                  </label>
-                    ))}
+                  return <div key={platform.id} className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{platform.linkLabel}</p>
+                    <div className="grid gap-2">
+                      {options.map(center => (
+                        <label key={center.id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-800 bg-zinc-900/60 p-3 transition-colors hover:border-zinc-600 hover:bg-zinc-800/60">
+                          <input type="checkbox" name="center_ids" value={center.id}
+                            className="mt-1 h-4 w-4 shrink-0 accent-violet-500"
+                            defaultChecked={current ? center.portfolio_id === current.id : center.id === centerFilter} />
+                          <span className="min-w-0 space-y-1">
+                            <span className="block break-words text-sm font-medium text-zinc-100">{center.name || center.bc_id}</span>
+                            <span className="block break-all text-xs text-zinc-400">ID {center.bc_id}</span>
+                            {center.portfolio_id && center.portfolio_id !== current?.id && (
+                              <span className="block rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-xs leading-relaxed text-amber-300">
+                                Atualmente em {data?.portfolios.find(item => item.id === center.portfolio_id)?.name ?? 'outro portfólio'} · será transferido ao salvar
+                              </span>
+                            )}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
                   </div>;
                 })}
                 {!availableCenters.length && <p className="text-sm text-muted-foreground">Nenhum centro disponível para vincular.</p>}
