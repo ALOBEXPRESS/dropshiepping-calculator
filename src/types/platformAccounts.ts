@@ -72,6 +72,7 @@ export interface PlatformAccount {
   warmup_bio?: string | null;
   warmup_photo_url?: string | null;
   warmup_goal?: string | null;
+  warmup_goal_achieved?: boolean | null;
   group_name?: string | null;
   meta_account_type?: MetaAccountType | null;
   created_by: string | null;
@@ -105,6 +106,7 @@ export const platformAccountSchema = z.object({
   warmup_bio: z.string().trim().nullable().optional(),
   warmup_photo_url: z.string().trim().nullable().optional(),
   warmup_goal: z.string().trim().nullable().optional(),
+  warmup_goal_achieved: z.boolean().optional(),
   group_name: z.string().trim().max(100).optional().nullable().or(z.literal('')),
   // Perfis de Navegador vinculados (AdsPower)
   browser_profile_ids: z.array(z.string().uuid()).optional(),

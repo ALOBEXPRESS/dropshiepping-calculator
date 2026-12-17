@@ -1,4 +1,5 @@
 import React from 'react';
+import ElectricBorder from '@/components/ui/ElectricBorder';
 import { Link } from 'react-router-dom';
 import ReactCountryFlag from 'react-country-flag';
 import {
@@ -76,7 +77,7 @@ export const PlatformAccountCard: React.FC<PlatformAccountCardProps> = React.mem
       ? account.nickname.trim().replace(/^@/, '')
       : null;
 
-    return (
+    const card = (
       <div className="group relative rounded-2xl border border-zinc-800/80 bg-gradient-to-b from-zinc-900/70 to-zinc-950 p-5 space-y-4 shadow-lg hover:border-zinc-700 transition-all hover:shadow-xl">
         {/* Header do Card: Avatar, Nomes e Dropdown */}
         <div className="flex items-start justify-between gap-3">
@@ -433,6 +434,9 @@ export const PlatformAccountCard: React.FC<PlatformAccountCardProps> = React.mem
         </div>
       </div>
     );
+    return account.is_warmed_up && account.warmup_goal_achieved
+      ? <ElectricBorder color="#fbbf24" speed={0.8} chaos={0.1} borderRadius={16}>{card}</ElectricBorder>
+      : card;
   }
 );
 

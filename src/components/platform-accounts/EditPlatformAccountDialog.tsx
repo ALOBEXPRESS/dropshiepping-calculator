@@ -217,6 +217,7 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
         warmup_bio: account.warmup_bio || '',
         warmup_photo_url: account.warmup_photo_url || '',
         warmup_goal: account.warmup_goal || '',
+        warmup_goal_achieved: account.warmup_goal_achieved ?? false,
         group_name: account.group_name || '',
         profile_photo_url: account.profile_photo_url || null,
         bio: account.bio || '',
@@ -613,6 +614,10 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
                 <Button type="button" variant="outline" disabled={uploadingPhoto} onClick={() => setValue('warmup_photo_url', null, { shouldDirty: true })}>Remover foto de aquecimento</Button>
               </div>}
               <label>Meta a ser atingida<textarea className="block w-full rounded-md bg-zinc-900 p-2" {...register('warmup_goal')} /></label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" className="h-4 w-4 accent-amber-400" {...register('warmup_goal_achieved')} />
+                Meta atingida
+              </label>
               </div>}
             </fieldset>
 
