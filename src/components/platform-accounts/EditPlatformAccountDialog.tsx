@@ -213,6 +213,7 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
         holder_name: account.holder_name || '',
         nickname: account.nickname || '',
         is_warmed_up: account.is_warmed_up ?? Boolean(account.warmup_name || account.warmup_bio || account.warmup_photo_url || account.warmup_goal),
+        is_warming_up: account.is_warming_up ?? false,
         warmup_name: account.warmup_name || '',
         warmup_bio: account.warmup_bio || '',
         warmup_photo_url: account.warmup_photo_url || '',
@@ -602,10 +603,11 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
             <fieldset className="col-span-full grid gap-3 rounded-xl border border-zinc-800 p-4">
               <legend className="px-1 text-sm font-semibold">Aquecimento da conta</legend>
               <div className="flex flex-wrap gap-4">
-                <label className="flex items-center gap-2"><input type="radio" checked={watch('is_warmed_up') === true} onChange={() => setValue('is_warmed_up', true, { shouldDirty: true })} /> Aquecida</label>
-                <label className="flex items-center gap-2"><input type="radio" checked={!watch('is_warmed_up')} onChange={() => setValue('is_warmed_up', false, { shouldDirty: true })} /> Não aquecida</label>
+                <label className="flex items-center gap-2"><input type="radio" name="warmup_status" checked={watch('is_warmed_up') === true && !watch('is_warming_up')} onChange={() => { setValue('is_warmed_up', true, { shouldDirty: true }); setValue('is_warming_up', false, { shouldDirty: true }); }} /> Aquecida</label>
+                <label className="flex items-center gap-2"><input type="radio" name="warmup_status" checked={watch('is_warming_up') === true} onChange={() => { setValue('is_warmed_up', false, { shouldDirty: true }); setValue('is_warming_up', true, { shouldDirty: true }); }} /> Em aquecimento</label>
+                <label className="flex items-center gap-2"><input type="radio" name="warmup_status" checked={!watch('is_warmed_up') && !watch('is_warming_up')} onChange={() => { setValue('is_warmed_up', false, { shouldDirty: true }); setValue('is_warming_up', false, { shouldDirty: true }); }} /> Não aquecida</label>
               </div>
-              {watch('is_warmed_up') && <div className="grid gap-3">
+              {(watch('is_warmed_up') || watch('is_warming_up')) && <div className="grid gap-3">
               <label>Nome<Input {...register('warmup_name')} /></label>
               <label>Bio<textarea className="block w-full rounded-md bg-zinc-900 p-2" {...register('warmup_bio')} /></label>
               <label>Foto<Input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingPhoto} onChange={e => handlePhotoUpload(e, 'warmup_photo_url')} /></label>

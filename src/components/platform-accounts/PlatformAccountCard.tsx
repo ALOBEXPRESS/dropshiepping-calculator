@@ -224,7 +224,12 @@ export const PlatformAccountCard: React.FC<PlatformAccountCardProps> = React.mem
             </div>
           )}
 
-          {(account.is_warmed_up ?? Boolean(account.warmup_name || account.warmup_bio || account.warmup_photo_url || account.warmup_goal)) ? (
+          {account.is_warming_up && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-center text-xs font-semibold text-amber-400">
+              EM AQUECIMENTO
+            </div>
+          )}
+          {(account.is_warmed_up ?? Boolean(account.warmup_name || account.warmup_bio || account.warmup_photo_url || account.warmup_goal)) || (account.is_warming_up && Boolean(account.warmup_name || account.warmup_bio || account.warmup_photo_url || account.warmup_goal)) ? (
             <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
               <h4 className="text-center text-xs font-semibold uppercase tracking-wide text-zinc-400">Aquecida com</h4>
               <div className="mt-3 flex flex-col items-center text-center">
@@ -241,11 +246,11 @@ export const PlatformAccountCard: React.FC<PlatformAccountCardProps> = React.mem
                 )}
               </div>
             </section>
-          ) : (
+          ) : !account.is_warming_up ? (
             <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-xs font-semibold text-red-400">
               CONTA NÃO AQUECIDA
             </div>
-          )}
+          ) : null}
 
           <div className="flex items-center justify-between">
             <span className="text-zinc-400">Nicho:</span>
@@ -434,7 +439,7 @@ export const PlatformAccountCard: React.FC<PlatformAccountCardProps> = React.mem
         </div>
       </div>
     );
-    return account.is_warmed_up && account.warmup_goal_achieved
+    return account.is_warmed_up && !account.is_warming_up && account.warmup_goal_achieved
       ? <ElectricBorder color="#fbbf24" speed={0.8} chaos={0.1} borderRadius={16}>{card}</ElectricBorder>
       : card;
   }
