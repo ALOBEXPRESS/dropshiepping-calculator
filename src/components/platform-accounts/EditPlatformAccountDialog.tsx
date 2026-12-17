@@ -212,6 +212,7 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
         name: account.name || '',
         holder_name: account.holder_name || '',
         nickname: account.nickname || '',
+        is_warmed_up: account.is_warmed_up ?? Boolean(account.warmup_name || account.warmup_bio || account.warmup_photo_url || account.warmup_goal),
         warmup_name: account.warmup_name || '',
         warmup_bio: account.warmup_bio || '',
         warmup_photo_url: account.warmup_photo_url || '',
@@ -598,7 +599,12 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
             </div>
 
             <fieldset className="col-span-full grid gap-3 rounded-xl border border-zinc-800 p-4">
-              <legend className="px-1 text-sm font-semibold">Aquecida com</legend>
+              <legend className="px-1 text-sm font-semibold">Aquecimento da conta</legend>
+              <div className="flex flex-wrap gap-4">
+                <label className="flex items-center gap-2"><input type="radio" checked={watch('is_warmed_up') === true} onChange={() => setValue('is_warmed_up', true, { shouldDirty: true })} /> Aquecida</label>
+                <label className="flex items-center gap-2"><input type="radio" checked={!watch('is_warmed_up')} onChange={() => setValue('is_warmed_up', false, { shouldDirty: true })} /> Não aquecida</label>
+              </div>
+              {watch('is_warmed_up') && <div className="grid gap-3">
               <label>Nome<Input {...register('warmup_name')} /></label>
               <label>Bio<textarea className="block w-full rounded-md bg-zinc-900 p-2" {...register('warmup_bio')} /></label>
               <label>Foto<Input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingPhoto} onChange={e => handlePhotoUpload(e, 'warmup_photo_url')} /></label>
@@ -607,6 +613,7 @@ export const EditPlatformAccountDialog: React.FC<EditPlatformAccountDialogProps>
                 <Button type="button" variant="outline" disabled={uploadingPhoto} onClick={() => setValue('warmup_photo_url', null, { shouldDirty: true })}>Remover foto de aquecimento</Button>
               </div>}
               <label>Meta a ser atingida<textarea className="block w-full rounded-md bg-zinc-900 p-2" {...register('warmup_goal')} /></label>
+              </div>}
             </fieldset>
 
             <div className="space-y-1.5">

@@ -223,7 +223,7 @@ export const PlatformAccountCard: React.FC<PlatformAccountCardProps> = React.mem
             </div>
           )}
 
-          {(account.warmup_name || account.warmup_bio || account.warmup_photo_url || account.warmup_goal) && (
+          {(account.is_warmed_up ?? Boolean(account.warmup_name || account.warmup_bio || account.warmup_photo_url || account.warmup_goal)) ? (
             <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
               <h4 className="text-center text-xs font-semibold uppercase tracking-wide text-zinc-400">Aquecida com</h4>
               <div className="mt-3 flex flex-col items-center text-center">
@@ -240,6 +240,10 @@ export const PlatformAccountCard: React.FC<PlatformAccountCardProps> = React.mem
                 )}
               </div>
             </section>
+          ) : (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-xs font-semibold text-red-400">
+              CONTA NÃO AQUECIDA
+            </div>
           )}
 
           <div className="flex items-center justify-between">

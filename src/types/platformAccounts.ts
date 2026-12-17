@@ -67,6 +67,7 @@ export interface PlatformAccount {
   device_id?: string | null;
   device_ids?: string[];
   browser_profile_ids?: string[];
+  is_warmed_up?: boolean | null;
   warmup_name?: string | null;
   warmup_bio?: string | null;
   warmup_photo_url?: string | null;
@@ -99,6 +100,7 @@ export const platformAccountSchema = z.object({
   // Proxy vinculado
   proxy_id: z.string().uuid().nullable().optional().or(z.literal('')),
   // Grupo da conta
+  is_warmed_up: z.boolean().optional(),
   warmup_name: z.string().trim().nullable().optional(),
   warmup_bio: z.string().trim().nullable().optional(),
   warmup_photo_url: z.string().trim().nullable().optional(),
