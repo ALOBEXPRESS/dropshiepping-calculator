@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useSettings } from '@/contexts/SettingsContext';
 import { supabase } from '@/lib/supabase';
+import { formatDateBr } from '@/utils/inputMasks';
 import type { CompanyStatus } from '@/types/businessCenters';
 
 const platforms = [
@@ -222,7 +223,13 @@ function PortfolioRegistry({ organizationId }: { organizationId: string }) {
               </fieldset>
               {fields.map(([key, label]) => (
                 <label className="grid gap-1 text-sm" key={key}>{label}
-                  <Input name={key} defaultValue={current?.[key] ?? ''} placeholder={key === 'holder_birth_date' ? 'DD/MM/AAAA' : undefined} />
+                  <Input
+                    name={key}
+                    defaultValue={key === 'holder_birth_date' ? formatDateBr(current?.[key]) : current?.[key] ?? ''}
+                    placeholder={key === 'holder_birth_date' ? 'DD/MM/AAAA' : undefined}
+                    inputMode={key === 'holder_birth_date' ? 'numeric' : undefined}
+                    onChange={key === 'holder_birth_date' ? event => { event.currentTarget.value = formatDateBr(event.currentTarget.value); } : undefined}
+                  />
                 </label>
               ))}
               <label className="grid gap-1 text-sm">Situação cadastral<select name="company_status" className="h-10 rounded-md border bg-background px-2" defaultValue={current?.company_status ?? 'Ativa'}>
