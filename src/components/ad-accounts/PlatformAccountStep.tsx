@@ -1,3 +1,4 @@
+import { HolderSelect } from '@/components/platform-accounts/HolderSelect';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -702,14 +703,9 @@ export const PlatformAccountFormFields: React.FC<PlatformAccountFormFieldsProps>
           <Label className="text-xs font-semibold text-zinc-200">
             Nome do Titular <span className="text-rose-400">*</span>
           </Label>
-          <div className="relative">
-            <User className="absolute left-3 top-2.5 w-4 h-4 text-zinc-500" />
-            <Input
-              {...register('holder_name')}
-              placeholder="Ex: Jonatan Renan"
-              className="pl-9 bg-zinc-950 border-zinc-800 text-xs h-10 text-white placeholder:text-zinc-600 focus-visible:ring-brand"
-            />
-          </div>
+          <Controller name="holder_name" control={control} render={({ field }) => (
+            <HolderSelect organizationId={organizationId} value={field.value || ''} onChange={field.onChange} />
+          )} />
           {errors.holder_name && (
             <p className="text-xs text-rose-400">{errors.holder_name.message}</p>
           )}
