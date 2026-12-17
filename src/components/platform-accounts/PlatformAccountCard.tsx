@@ -224,12 +224,21 @@ export const PlatformAccountCard: React.FC<PlatformAccountCardProps> = React.mem
           )}
 
           {(account.warmup_name || account.warmup_bio || account.warmup_photo_url || account.warmup_goal) && (
-            <section className="space-y-1 rounded-lg border border-zinc-800 p-2 whitespace-pre-wrap break-words">
-              <h4 className="font-semibold text-zinc-300">Aquecida com</h4>
-              {account.warmup_photo_url && <img src={account.warmup_photo_url} alt="Foto de aquecimento" className="size-10 rounded-full object-cover" />}
-              {account.warmup_name && <p>{account.warmup_name}</p>}
-              {account.warmup_bio && <p>Bio: {account.warmup_bio}</p>}
-              {account.warmup_goal && <p>Meta: {account.warmup_goal}</p>}
+            <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+              <h4 className="text-center text-xs font-semibold uppercase tracking-wide text-zinc-400">Aquecida com</h4>
+              <div className="mt-3 flex flex-col items-center text-center">
+                {account.warmup_photo_url && (
+                  <img src={account.warmup_photo_url} alt="Foto de aquecimento" className="size-20 rounded-full border-2 border-zinc-700 object-cover" />
+                )}
+                {account.warmup_name && <p className="mt-2 break-words font-semibold text-zinc-100">{account.warmup_name}</p>}
+                {account.warmup_bio && <p className="mt-1 w-full whitespace-pre-wrap break-words text-xs leading-relaxed text-zinc-400">{account.warmup_bio}</p>}
+                {account.warmup_goal && (
+                  <div className="mt-3 w-full rounded-lg bg-zinc-800/60 px-3 py-2 text-left">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Meta</p>
+                    <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-zinc-200">{account.warmup_goal}</p>
+                  </div>
+                )}
+              </div>
             </section>
           )}
 
